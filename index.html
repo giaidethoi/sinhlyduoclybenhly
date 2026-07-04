@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🫀 Quiz Sinh Lý & Sinh Lý Bệnh – Kỳ 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{min-height:100vh;font-family:'Be Vietnam Pro',sans-serif;background:#07101a;overflow-x:hidden;}
+.bg{position:fixed;inset:0;z-index:0;background:linear-gradient(135deg,#07101a 0%,#0e2237 50%,#07101a 100%);}
+.bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(56,189,248,.25) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 85% 100%,rgba(99,102,241,.2) 0%,transparent 60%);animation:bgP 6s ease-in-out infinite alternate;}
+@keyframes bgP{from{opacity:.7}to{opacity:1}}
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.particle{position:absolute;border-radius:50%;animation:floatUp linear infinite;opacity:.12;}
+@keyframes floatUp{0%{transform:translateY(100vh) rotate(0deg);opacity:0}10%{opacity:.12}90%{opacity:.12}100%{transform:translateY(-20px) rotate(720deg);opacity:0}}
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 16px 40px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{transform:scale(.85);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes correctPop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes streakB{0%{transform:scale(0) rotate(-10deg);opacity:0}60%{transform:scale(1.3) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes confD{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(90px) rotate(360deg);opacity:0}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.4)}50%{box-shadow:0 0 0 8px rgba(56,189,248,0)}}
+
+#welcome{text-align:center;max-width:520px;width:100%;animation:fadeUp .6s ease;}
+.logo{font-size:64px;margin-bottom:10px;animation:bounce 2s ease infinite;display:inline-block;}
+.welcome-title{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(20px,5vw,34px);background:linear-gradient(135deg,#7dd3fc,#a5b4fc,#f0abfc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;line-height:1.1;}
+.welcome-sub{color:#bae6fd;font-size:13px;margin-bottom:16px;}
+
+/* Subject tabs */
+.subject-tabs{display:flex;gap:8px;margin-bottom:14px;justify-content:center;}
+.stab{padding:7px 16px;border-radius:999px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;border:1.5px solid transparent;transition:all .2s;color:rgba(255,255,255,.5);}
+.stab.sl{border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.08);}
+.stab.slb{border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.08);}
+.stab.all-tab{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08);}
+.stab.active.sl{border-color:#38bdf8;background:rgba(56,189,248,.2);color:#7dd3fc;}
+.stab.active.slb{border-color:#a78bfa;background:rgba(167,139,250,.2);color:#c4b5fd;}
+.stab.active.all-tab{border-color:#fbbf24;background:rgba(251,191,36,.15);color:#fde68a;}
+.stab.dl{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.08);}
+.stab.active.dl{border-color:#fb7185;background:rgba(251,113,133,.2);color:#fda4af;}
+
+.exam-label{color:#bae6fd;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.exam-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;}
+.exam-btn{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:13px;padding:12px 9px;cursor:pointer;transition:all .2s;text-align:center;color:white;display:none;}
+.exam-btn.show{display:block;}
+.exam-btn .eb-num{font-family:'Nunito',sans-serif;font-weight:900;font-size:12px;}
+.exam-btn .eb-count{font-size:10px;color:rgba(255,255,255,.55);margin-top:2px;}
+.eb-sl .eb-num{color:#38bdf8;}
+.eb-sl:hover{border-color:#38bdf8;}
+.eb-sl.active{border-color:#38bdf8;background:rgba(56,189,248,.2);}
+.eb-slb .eb-num{color:#a78bfa;}
+.eb-slb:hover{border-color:#a78bfa;}
+.eb-slb.active{border-color:#a78bfa;background:rgba(167,139,250,.2);}
+.eb-dl .eb-num{color:#fb7185;}
+.eb-dl:hover{border-color:#fb7185;}
+.eb-dl.active{border-color:#fb7185;background:rgba(251,113,133,.2);}
+.exam-extra-wrap{grid-column:1/-1;display:none;}
+.exam-extra-wrap.show{display:flex;flex-direction:column;gap:9px;}
+.exam-all-btn,.exam-thi-btn{width:100%;border-radius:13px;padding:12px;cursor:pointer;color:white;text-align:center;border:1.5px solid;}
+.exam-all-btn{background:linear-gradient(135deg,rgba(56,189,248,.15),rgba(167,139,250,.15));border-color:#fbbf24;}
+.exam-all-btn.active{background:rgba(251,191,36,.15);}
+.exam-all-btn .eb-num{font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;background:linear-gradient(135deg,#38bdf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.exam-all-btn .eb-count{font-size:11px;color:#fde68a;margin-top:2px;}
+.exam-mon-btn{width:100%;border-radius:13px;padding:11px;cursor:pointer;color:white;text-align:center;border:1.5px solid;margin-bottom:0;}
+.exam-mon-btn .eb-num{font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;}
+.exam-mon-btn .eb-count{font-size:10px;color:rgba(255,255,255,.6);margin-top:2px;}
+.exam-mon-btn.active{opacity:1;}
+.exam-thi-btn{background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(251,191,36,.15));border-color:#ef4444;}
+.exam-thi-btn.active{background:rgba(239,68,68,.25);}
+.exam-thi-btn .eb-num{font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;background:linear-gradient(135deg,#f87171,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.exam-thi-btn .eb-count{font-size:11px;color:#fde68a;margin-top:2px;}
+
+.btn-start{background:linear-gradient(135deg,#0284c7,#6366f1);color:white;border:none;border-radius:16px;padding:15px 48px;font-size:17px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 8px 32px rgba(56,189,248,.35);transition:transform .15s;letter-spacing:.5px;width:100%;animation:pulse 2s infinite;}
+.btn-start:disabled{opacity:.4;cursor:not-allowed;animation:none;box-shadow:none;}
+.btn-start:not(:disabled):active{transform:scale(.96);}
+
+#quiz{display:none;width:100%;max-width:480px;}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.streak{background:linear-gradient(135deg,#f59e0b,#ef4444);border-radius:12px;padding:6px 10px;font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;color:white;display:flex;align-items:center;gap:4px;box-shadow:0 4px 12px rgba(239,68,68,.4);min-width:52px;justify-content:center;}
+.streak.pop{animation:streakB .5s ease forwards;}
+.prog-wrap{flex:1;}
+.prog-nums{display:flex;justify-content:space-between;color:#bae6fd;font-size:11px;font-weight:600;margin-bottom:4px;}
+.prog-bar{background:rgba(255,255,255,.08);border-radius:999px;height:7px;overflow:hidden;}
+.prog-fill{background:linear-gradient(90deg,#0284c7,#6366f1,#a855f7);height:100%;border-radius:999px;transition:width .5s cubic-bezier(.4,0,.2,1);background-size:200% 100%;animation:shimmer 2s linear infinite;}
+.gem{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 10px;font-family:'Nunito',sans-serif;font-weight:900;font-size:13px;color:#38bdf8;display:flex;align-items:center;gap:3px;}
+.chu-de-tag{border-radius:8px;padding:3px 12px;font-size:11px;font-weight:700;margin-bottom:8px;display:inline-block;}
+.chu-de-tag.t-sl{background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.35);color:#7dd3fc;}
+.chu-de-tag.t-slb{background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.35);color:#c4b5fd;}
+.chu-de-tag.t-dl{background:rgba(251,113,133,.15);border:1px solid rgba(251,113,133,.35);color:#fda4af;}
+.chu-de-tag.t-thi{background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);color:#fca5a5;}
+.q-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px);border-radius:22px;padding:22px 20px 18px;margin-bottom:12px;box-shadow:0 8px 32px rgba(0,0,0,.3);}
+.q-num{color:#38bdf8;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.q-text{color:white;font-size:clamp(14px,3.8vw,17px);font-weight:600;line-height:1.65;font-family:'Nunito',sans-serif;}
+.options{display:flex;flex-direction:column;gap:9px;margin-bottom:12px;}
+.opt{border:none;border-radius:14px;padding:13px 14px;text-align:left;cursor:pointer;font-size:13.5px;font-weight:600;color:white;display:flex;align-items:flex-start;gap:9px;transition:transform .12s,filter .12s;font-family:'Be Vietnam Pro',sans-serif;line-height:1.45;width:100%;}
+.opt:active:not(.disabled){transform:scale(.97);}
+.oA{background:linear-gradient(135deg,#075985,#0369a1);box-shadow:0 4px 14px rgba(3,105,161,.4);}
+.oB{background:linear-gradient(135deg,#3730a3,#4338ca);box-shadow:0 4px 14px rgba(55,48,163,.4);}
+.oC{background:linear-gradient(135deg,#6b21a8,#7e22ce);box-shadow:0 4px 14px rgba(107,33,168,.4);}
+.oD{background:linear-gradient(135deg,#065f46,#047857);box-shadow:0 4px 14px rgba(6,95,70,.35);}
+.opt.selected{transform:scale(1.025);filter:brightness(1.25);}
+.opt.correct{background:linear-gradient(135deg,#16a34a,#15803d)!important;box-shadow:0 6px 24px rgba(22,163,74,.5)!important;animation:correctPop .4s ease;}
+.opt.wrong{background:linear-gradient(135deg,#dc2626,#b91c1c)!important;box-shadow:0 6px 24px rgba(220,38,38,.5)!important;animation:shake .4s ease;}
+.opt.disabled{cursor:default;} .opt.dim{filter:brightness(.42);transform:scale(.98);}
+.opt-l{background:rgba(0,0,0,.25);border-radius:7px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-weight:900;font-size:12px;flex-shrink:0;margin-top:1px;}
+.opt-t{flex:1;} .opt-i{font-size:18px;flex-shrink:0;margin-top:2px;}
+.feedback{border-radius:14px;padding:12px 16px;text-align:center;font-weight:700;font-size:13px;margin-bottom:12px;display:none;animation:popIn .35s ease;line-height:1.5;}
+.feedback.ok{background:rgba(22,163,74,.2);border:1.5px solid #4ade80;color:#4ade80;}
+.feedback.fail{background:rgba(220,38,38,.2);border:1.5px solid #f87171;color:#f87171;}
+.btn-c{width:100%;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#0284c7,#6366f1);color:white;box-shadow:0 6px 20px rgba(2,132,199,.4);transition:all .15s;}
+.btn-c:disabled{background:rgba(255,255,255,.07);color:rgba(255,255,255,.25);box-shadow:none;cursor:not-allowed;}
+.btn-c:not(:disabled):active{transform:scale(.97);}
+.btn-n{display:none;width:100%;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#059669,#10b981);color:white;box-shadow:0 6px 20px rgba(5,150,105,.4);animation:popIn .3s ease;}
+.btn-n:active{transform:scale(.97);}
+#result{display:none;width:100%;max-width:460px;text-align:center;animation:fadeUp .5s ease;}
+.r-fire{font-size:60px;margin-bottom:10px;display:inline-block;animation:bounce 1.5s infinite;}
+.r-title{font-family:'Nunito',sans-serif;font-weight:900;font-size:30px;color:white;margin-bottom:4px;}
+.r-sub{color:#bae6fd;font-size:13px;margin-bottom:20px;}
+.r-card{background:linear-gradient(135deg,rgba(2,132,199,.25),rgba(99,102,241,.2));border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:24px;margin-bottom:18px;}
+.r-big{font-family:'Nunito',sans-serif;font-weight:900;font-size:58px;line-height:1;}
+.r-pct{font-size:15px;font-weight:700;color:#bae6fd;margin-top:5px;}
+.r-lbl{font-size:17px;font-weight:800;margin-top:7px;color:white;}
+.score-board{background:rgba(0,0,0,.3);border-radius:14px;padding:16px;margin-bottom:16px;display:none;}
+.score-board-title{color:#fbbf24;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.score-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;color:#bae6fd;}
+.score-row:last-child{border-bottom:none;}
+.score-val{font-family:'Nunito',sans-serif;font-weight:900;font-size:16px;color:white;}
+.r-list{margin-bottom:18px;display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;}
+.ri{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;font-size:12px;}
+.ri.ok{background:rgba(22,163,74,.15);border:1px solid rgba(74,222,128,.25);}
+.ri.fail{background:rgba(220,38,38,.15);border:1px solid rgba(248,113,113,.25);}
+.ri-ic{font-size:14px;} .ri-lbl{flex:1;font-weight:600;color:white;font-size:12px;} .ri-det{font-size:11px;color:#fca5a5;}
+.btn-r{width:100%;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#0284c7,#6366f1);color:white;box-shadow:0 8px 28px rgba(2,132,199,.4);margin-bottom:10px;}
+.btn-r:active{transform:scale(.97);}
+.btn-back{width:100%;border:1.5px solid rgba(56,189,248,.35);border-radius:14px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;background:transparent;color:#bae6fd;}
+.conf{position:fixed;top:0;border-radius:3px;z-index:999;pointer-events:none;animation:confD 1.3s ease-out forwards;}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="particles" id="pts"></div>
+<div id="app">
+<div id="welcome">
+  <div class="logo">🫀</div>
+  <div class="welcome-title">Sinh Lý & Sinh Lý Bệnh – Kỳ 2</div>
+  <div class="welcome-sub">240 câu · 13 chủ đề · Sinh Lý · Sinh Lý Bệnh · Dược Lý</div>
+  <div class="subject-tabs">
+    <div class="stab sl active" onclick="filterSub('sl')">💙 Sinh Lý</div>
+    <div class="stab slb" onclick="filterSub('slb')">💜 Sinh Lý Bệnh</div>
+    <div class="stab dl" onclick="filterSub('dl')">🩷 Dược Lý</div>
+    <div class="stab all-tab" onclick="filterSub('all')">⚡ Tất cả</div>
+  </div>
+  <div class="exam-label" id="examLabel">Chọn chủ đề Sinh Lý</div>
+  <div class="exam-grid" id="examGrid">
+    <!-- Sinh lý: G1-G7 -->
+    <div class="exam-btn eb-sl show" onclick="sel(0)" id="eb0"><div class="eb-num">🔬 Chủ đề 1</div><div class="eb-count">Đặc tính cơ thể sống · 10 câu</div></div>
+    <div class="exam-btn eb-sl show" onclick="sel(1)" id="eb1"><div class="eb-num">🏥 Chủ đề 2</div><div class="eb-count">Khái niệm bệnh · 10 câu</div></div>
+    <div class="exam-btn eb-sl show" onclick="sel(2)" id="eb2"><div class="eb-num">💧 Chủ đề 3</div><div class="eb-count">Các dịch cơ thể · 20 câu</div></div>
+    <div class="exam-btn eb-sl show" onclick="sel(3)" id="eb3"><div class="eb-num">🔄 Chủ đề 4</div><div class="eb-count">Vận chuyển qua màng · 20 câu</div></div>
+    <div class="exam-btn eb-sl show" onclick="sel(4)" id="eb4"><div class="eb-num">⚡ Chủ đề 5</div><div class="eb-count">Điện thế màng & HĐ · 20 câu</div></div>
+    <div class="exam-btn eb-sl show" onclick="sel(5)" id="eb5"><div class="eb-num">🌡️ Chủ đề 6</div><div class="eb-count">Thân nhiệt & Sốt · 20 câu</div></div>
+    <div class="exam-btn eb-sl show" onclick="sel(6)" id="eb6"><div class="eb-num">⚗️ Chủ đề 7</div><div class="eb-count">Chuyển hóa năng lượng · 20 câu</div></div>
+    <!-- Sinh lý bệnh: G8-G10 -->
+    <div class="exam-btn eb-slb" onclick="sel(7)" id="eb7"><div class="eb-num">🩺 Chủ đề 8</div><div class="eb-count">Nước & Điện giải · 20 câu</div></div>
+    <div class="exam-btn eb-slb" onclick="sel(8)" id="eb8"><div class="eb-num">🧪 Chủ đề 9</div><div class="eb-count">Acid-Base · 20 câu</div></div>
+    <div class="exam-btn eb-slb" onclick="sel(9)" id="eb9"><div class="eb-num">🔥 Chủ đề 10</div><div class="eb-count">Sinh lý bệnh Viêm · 20 câu</div></div>
+    <!-- Dược lý: G10-G12 (idx 10,11,12) -->
+    <div class="exam-btn eb-dl" onclick="sel(10)" id="eb10"><div class="eb-num">💊 Dược lý 1</div><div class="eb-count">Dược động học · 20 câu</div></div>
+    <div class="exam-btn eb-dl" onclick="sel(11)" id="eb11"><div class="eb-num">🔬 Dược lý 2</div><div class="eb-count">Dược lực học · 20 câu</div></div>
+    <div class="exam-btn eb-dl" onclick="sel(12)" id="eb12"><div class="eb-num">💉 Dược lý 3</div><div class="eb-count">Ứng dụng · 20 câu</div></div>
+  </div>
+  <div class="exam-extra-wrap show" id="extraWrap">
+    <div class="exam-mon-btn eb-sl" onclick="sel(15)" id="eb15" style="display:none;background:linear-gradient(135deg,rgba(56,189,248,.2),rgba(14,165,233,.15));border-color:#38bdf8;"><div class="eb-num">💙 Tổng hợp Sinh Lý</div><div class="eb-count">120 câu ngẫu nhiên</div></div>
+    <div class="exam-mon-btn eb-slb" onclick="sel(16)" id="eb16" style="display:none;background:linear-gradient(135deg,rgba(167,139,250,.2),rgba(139,92,246,.15));border-color:#a78bfa;"><div class="eb-num">💜 Tổng hợp Sinh Lý Bệnh</div><div class="eb-count">60 câu ngẫu nhiên</div></div>
+    <div class="exam-mon-btn eb-dl" onclick="sel(17)" id="eb17" style="display:none;background:linear-gradient(135deg,rgba(251,113,133,.2),rgba(244,63,94,.15));border-color:#fb7185;"><div class="eb-num">🩷 Tổng hợp Dược Lý</div><div class="eb-count">60 câu ngẫu nhiên</div></div>
+    <div class="exam-all-btn" onclick="sel(13)" id="eb13"><div class="eb-num">⚡ Tổng hợp tất cả</div><div class="eb-count">240 câu (cả 3 môn · ngẫu nhiên)</div></div>
+    <div class="exam-thi-btn" onclick="sel(14)" id="eb14"><div class="eb-num">📝 Đề thi thử</div><div class="eb-count">40 câu · Cả 3 môn · Có tính điểm</div></div>
+  </div>
+  <button class="btn-start" id="btnStart" onclick="startQuiz()" disabled>Bắt đầu ngay!</button>
+</div>
+
+<div id="quiz">
+  <div class="topbar">
+    <div class="streak" id="stk">🔥 0</div>
+    <div class="prog-wrap">
+      <div class="prog-nums"><span id="pTxt">1/10</span><span id="sTxt">0 điểm</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="pFill" style="width:0%"></div></div>
+    </div>
+    <div class="gem">💎 <span id="gScore">0</span></div>
+  </div>
+  <div class="chu-de-tag t-sl" id="chuDeTag">Chủ đề 1</div>
+  <div class="q-card">
+    <div class="q-num" id="qN">CÂU 1</div>
+    <div class="q-text" id="qT"></div>
+  </div>
+  <div class="options" id="opts"></div>
+  <div class="feedback" id="fb"></div>
+  <button class="btn-c" id="btnC" onclick="confirmAns()" disabled>Xác nhận</button>
+  <button class="btn-n" id="btnN" onclick="nextQ()">Câu tiếp →</button>
+</div>
+
+<div id="result">
+  <div class="r-fire" id="rFire">🎉</div>
+  <div class="r-title">Hoàn thành!</div>
+  <div class="r-sub" id="rSub">Sinh Lý & Sinh Lý Bệnh</div>
+  <div class="r-card">
+    <div class="r-big" id="rBig"></div>
+    <div class="r-pct" id="rPct"></div>
+    <div class="r-lbl" id="rLbl"></div>
+  </div>
+  <div class="score-board" id="scoreboard">
+    <div class="score-board-title">📊 Kết quả đề thi thử</div>
+    <div class="score-row"><span>Số câu đúng</span><span class="score-val" id="sbCorrect">0/40</span></div>
+    <div class="score-row"><span>Điểm số (thang 10)</span><span class="score-val" id="sbScore">0.0</span></div>
+    <div class="score-row"><span>Xếp loại</span><span class="score-val" id="sbGrade">-</span></div>
+    <div class="score-row"><span>Thời gian làm bài</span><span class="score-val" id="sbTime">-</span></div>
+  </div>
+  <div class="r-list" id="rList"></div>
+  <button class="btn-r" id="btnRestart" onclick="restart()">🔄 Làm lại</button>
+  <button class="btn-back" onclick="backToMenu()">← Chọn chủ đề khác</button>
+</div>
+</div>
+<script>
+const EXAMS=[
+// G1: Chủ đề 1: Các đặc tính chung của cơ thể sống (10 Câu)
+[
+{id:"g1-1",q:"Đặc tính nào sau đây mô tả khả năng cơ thể sống duy trì một môi trường bên trong ổn định?",o:["Sinh sản","Cảm ứng","Cân bằng nội môi","Tiến hóa"],a:2},
+{id:"g1-2",q:"Đơn vị cơ bản về cấu trúc và chức năng của mọi cơ thể sống là gì?",o:["Mô","Tế bào","Cơ quan","Phân tử"],a:1},
+{id:"g1-3",q:"Tổng hợp các phản ứng hóa học xảy ra bên trong cơ thể sống để duy trì sự sống được gọi là gì?",o:["Chuyển hóa","Đồng hóa","Dị hóa","Bài tiết"],a:0},
+{id:"g1-4",q:"Khả năng của sinh vật tạo ra thế hệ mới được gọi là gì?",o:["Phát triển","Tăng trưởng","Sinh sản","Thích nghi"],a:2},
+{id:"g1-5",q:"Mối quan hệ giữa tăng trưởng và phát triển ở sinh vật đa bào là gì?",o:["Chúng là hai quá trình hoàn toàn độc lập với nhau.","Tăng trưởng là sự gia tăng kích thước, còn phát triển là sự biệt hóa chức năng.","Phát triển luôn diễn ra trước quá trình tăng trưởng của cơ thể.","Tăng trưởng chỉ xảy ra ở giai đoạn phôi thai, còn phát triển kéo dài suốt đời."],a:1},
+{id:"g1-6",q:"Tại sao cảm ứng lại là một đặc tính quan trọng đối với sự sống còn của sinh vật?",o:["Nó giúp sinh vật phản ứng lại với các kích thích để tìm kiếm thức ăn hoặc lẩn tránh nguy hiểm.","Nó là cơ sở duy nhất cho quá trình sinh sản của mọi sinh vật trong tự nhiên.","Nó trực tiếp tạo ra năng lượng cho mọi hoạt động sống của tế bào.","Nó đảm bảo cho quá trình di truyền các đặc điểm từ thế hệ này sang thế hệ khác."],a:0},
+{id:"g1-7",q:"Sự tiến hóa khác với sự thích nghi ở điểm nào cơ bản nhất?",o:["Thích nghi xảy ra ở cá thể, tiến hóa xảy ra ở cấp độ quần thể qua nhiều thế hệ.","Tiến hóa là một quá trình nhanh chóng, còn thích nghi là một quá trình rất chậm.","Thích nghi là sự thay đổi về di truyền, còn tiến hóa là sự thay đổi về sinh lý.","Tiến hóa chỉ xảy ra ở động vật, còn thích nghi xảy ra ở cả thực vật và động vật."],a:0},
+{id:"g1-8",q:"Một con virus có thể tự sao chép khi ở trong tế bào chủ nhưng không thể làm vậy khi ở ngoài môi trường. Dựa vào đây, tại sao virus được coi là dạng sống không điển hình?",o:["Vì virus thiếu cấu trúc tế bào và bộ máy chuyển hóa riêng.","Vì virus có kích thước quá nhỏ so với các vi khuẩn khác.","Vì virus chỉ có thể gây bệnh cho một số loài nhất định.","Vì virus không chứa vật chất di truyền là DNA hoặc RNA."],a:0},
+{id:"g1-9",q:"Khi một người di chuyển từ vùng đồng bằng lên vùng núi cao, cơ thể sẽ tăng sản xuất hồng cầu. Đây là một ví dụ về đặc tính sống nào?",o:["Sự thích nghi sinh lý của cá thể.","Sự tiến hóa của loài người.","Quá trình sinh sản vô tính.","Sự cân bằng di truyền quần thể."],a:0},
+{id:"g1-10",q:"Trong các đặc tính của sự sống, đặc tính nào được xem là cơ sở cho sự đa dạng và quá trình tiến hóa của sinh giới?",o:["Khả năng trao đổi chất để duy trì sự sống cá thể.","Khả năng duy trì cân bằng nội môi một cách tuyệt đối.","Sự kết hợp giữa di truyền và biến dị trong quá trình sinh sản.","Khả năng cảm ứng và phản ứng với các kích thích từ môi trường."],a:2}
+],
+// G2: Chủ đề 2: Khái niệm bệnh – nguyên nhân và điều kiện gây bệnh – cơ chế và quá trình bệnh sinh (10 Câu)
+[
+{id:"g2-1",q:"Yếu tố trực tiếp gây ra bệnh được gọi là gì?",o:["Nguyên nhân gây bệnh","Điều kiện gây bệnh","Bệnh sinh","Tiên lượng"],a:0},
+{id:"g2-2",q:"Quá trình mô tả sự phát sinh, phát triển và kết thúc của bệnh được gọi là gì?",o:["Bệnh nguyên","Bệnh sinh","Chẩn đoán","Điều trị"],a:1},
+{id:"g2-3",q:"Yếu tố nào sau đây được coi là một nguyên nhân gây bệnh từ bên ngoài (ngoại nhân)?",o:["Yếu tố di truyền","Rối loạn nội tiết","Nhiễm vi khuẩn Salmonella","Phản ứng tự miễn"],a:2},
+{id:"g2-4",q:"Tình trạng sức đề kháng của cơ thể yếu đi được xem là gì trong quá trình phát bệnh?",o:["Nguyên nhân chính gây bệnh","Một điều kiện thuận lợi cho bệnh phát sinh","Một triệu chứng của mọi loại bệnh","Kết quả cuối cùng của quá trình bệnh"],a:1},
+{id:"g2-5",q:"Mối quan hệ giữa \"nguyên nhân\" và \"điều kiện\" gây bệnh là gì?",o:["Điều kiện gây bệnh là yếu tố quyết định, nguyên nhân chỉ là yếu tố phụ.","Nguyên nhân gây bệnh trực tiếp khởi phát bệnh, còn điều kiện làm tăng khả năng phát bệnh.","Nguyên nhân và điều kiện gây bệnh là hai thuật ngữ có ý nghĩa tương đồng nhau.","Nguyên nhân là yếu tố bên trong, còn điều kiện luôn là yếu tố từ bên ngoài."],a:1},
+{id:"g2-6",q:"Vòng xoắn bệnh lý (circulus vitiosus) trong bệnh sinh có nghĩa là gì?",o:["Bệnh có thể tự khỏi mà không cần điều trị.","Một rối loạn ban đầu gây ra một rối loạn khác, rối loạn này lại làm nặng thêm rối loạn ban đầu.","Bệnh lây truyền từ người này sang người khác theo một chu kỳ nhất định.","Cơ thể huy động tất cả các cơ chế bảo vệ để chống lại tác nhân gây bệnh."],a:1},
+{id:"g2-7",q:"Tại sao việc xác định đúng nguyên nhân gây bệnh lại quan trọng trong điều trị?",o:["Vì nó giúp dự đoán chính xác thời gian khỏi bệnh.","Vì nó cho phép đưa ra liệu pháp điều trị đặc hiệu nhắm vào gốc rễ của bệnh.","Vì nó luôn giúp loại bỏ hoàn toàn các điều kiện thuận lợi gây bệnh.","Vì nó là yếu tố duy nhất quyết định đến chi phí điều trị cho bệnh nhân."],a:1},
+{id:"g2-8",q:"Một người nghiện thuốc lá có nguy cơ cao bị ung thư phổi. Trong trường hợp này, hút thuốc lá đóng vai trò gì?",o:["Là điều kiện gây bệnh duy nhất.","Là nguyên nhân gây bệnh chính.","Là một triệu chứng sớm của bệnh.","Là một biến chứng của bệnh."],a:1},
+{id:"g2-9",q:"Hai người cùng tiếp xúc với virus cúm, nhưng chỉ một người phát bệnh. Yếu tố nào sau đây có khả năng giải thích hợp lý nhất cho sự khác biệt này?",o:["Sự khác biệt về điều kiện gây bệnh, như tình trạng hệ miễn dịch.","Sự khác biệt về loại virus cúm mà hai người đã tiếp xúc.","Sự khác biệt về giới tính chắc chắn là yếu tố quyết định.","Sự khác biệt về thời điểm tiếp xúc với virus trong ngày."],a:0},
+{id:"g2-10",q:"Trong bệnh đái tháo đường type 2, tình trạng kháng insulin dẫn đến tăng đường huyết, và việc tăng đường huyết kéo dài lại làm suy giảm chức năng tế bào beta của tụy. Đây là một ví dụ điển hình cho cơ chế bệnh sinh nào?",o:["Phản ứng bù trừ của cơ thể","Vòng xoắn bệnh lý","Quá trình tự khỏi của bệnh","Phản ứng viêm cấp tính"],a:1}
+],
+// G3: Chủ đề 3: Các dịch cơ thể (20 Câu)
+[
+{id:"g3-1",q:"Thành phần chiếm thể tích lớn nhất trong máu toàn phần là gì?",o:["Hồng cầu","Bạch cầu","Tiểu cầu","Huyết tương"],a:3},
+{id:"g3-2",q:"Protein nào có nồng độ cao nhất trong huyết tương và đóng vai trò chính trong việc duy trì áp suất keo?",o:["Albumin","Globulin","Fibrinogen","Prothrombin"],a:0},
+{id:"g3-3",q:"Chức năng chính của huyết sắc tố (hemoglobin) trong hồng cầu là gì?",o:["Tham gia vào quá trình đông máu","Vận chuyển oxy từ phổi đến các mô","Tạo ra kháng thể chống vi khuẩn","Duy trì áp suất thẩm thấu của máu"],a:1},
+{id:"g3-4",q:"Dịch não tủy (CSF) được sản xuất chủ yếu ở đâu?",o:["Màng nhện","Đám rối màng mạch","Tế bào thần kinh đệm","Chất trắng của não"],a:1},
+{id:"g3-5",q:"Thủy dịch (aqueous humour) trong nhãn cầu có chức năng chính là gì?",o:["Cung cấp chất dinh dưỡng cho giác mạc và thủy tinh thể.","Giúp cho hình ảnh hội tụ đúng trên võng mạc.","Bảo vệ mắt khỏi các tác nhân gây nhiễm trùng.","Tạo ra môi trường cho các tế bào que và nón hoạt động."],a:0},
+{id:"g3-6",q:"Yếu tố nào trong huyết tương tham gia trực tiếp vào giai đoạn cuối của quá trình đông máu?",o:["Albumin","Globulin gamma","Fibrinogen","Transferrin"],a:2},
+{id:"g3-7",q:"So với huyết tương, đặc điểm nào sau đây là đúng đối với dịch não tủy bình thường?",o:["Nồng độ protein cao hơn đáng kể.","Nồng độ glucose thấp hơn đáng kể.","Nồng độ protein thấp hơn rất nhiều.","Chứa nhiều hồng cầu và bạch cầu."],a:2},
+{id:"g3-8",q:"Dịch kính (vitreous humour) nằm ở đâu trong cấu trúc của mắt?",o:["Giữa giác mạc và mống mắt.","Trong tiền phòng và hậu phòng.","Giữa thủy tinh thể và võng mạc.","Bên trong ống lệ của mắt."],a:2},
+{id:"g3-9",q:"Tại sao bệnh nhân xơ gan nặng thường có biểu hiện phù và cổ trướng?",o:["Do gan không sản xuất đủ fibrinogen gây chảy máu.","Do gan giảm sản xuất albumin, làm giảm áp suất keo huyết tương.","Do gan tăng sản xuất globulin gây phản ứng miễn dịch.","Do gan không thải độc được amoniac gây nhiễm độc thần kinh."],a:1},
+{id:"g3-10",q:"Chức năng bảo vệ của dịch não tủy được thể hiện như thế nào?",o:["Tạo ra một lớp đệm lỏng làm giảm tác động của các sang chấn cơ học lên não.","Trực tiếp tiêu diệt vi khuẩn và virus xâm nhập vào hệ thần kinh trung ương.","Cung cấp một lượng lớn tế bào bạch cầu để chống lại nhiễm trùng.","Hình thành một hàng rào vật lý không cho bất kỳ chất nào từ máu đi vào não."],a:0},
+{id:"g3-11",q:"Sự cân bằng giữa sản xuất và thoát lưu của thủy dịch có vai trò quan trọng như thế nào đối với mắt?",o:["Quyết định khả năng điều tiết của thủy tinh thể.","Duy trì nhãn áp ở mức sinh lý bình thường.","Ảnh hưởng đến màu sắc của mống mắt.","Kiểm soát sự co giãn của đồng tử."],a:1},
+{id:"g3-12",q:"Globulin trong huyết tương được chia thành alpha, beta và gamma. Chức năng chính của gamma-globulin là gì?",o:["Vận chuyển hormone và ion kim loại.","Tham gia vào quá trình đông máu.","Đóng vai trò là các kháng thể trong đáp ứng miễn dịch.","Duy trì sự ổn định của áp suất keo."],a:2},
+{id:"g3-13",q:"Hàng rào máu-não (BBB) và hàng rào máu-dịch não tủy có vai trò gì đối với thành phần của dịch não tủy?",o:["Cho phép tất cả các chất trong huyết tương đi qua một cách tự do.","Ngăn chặn hoàn toàn sự trao đổi chất giữa máu và não.","Kiểm soát chặt chẽ và có chọn lọc các chất đi từ máu vào dịch não tủy.","Chỉ cho phép các tế bào máu như hồng cầu đi vào não."],a:2},
+{id:"g3-14",q:"Tại sao huyết tương có màu vàng nhạt trong khi máu toàn phần có màu đỏ tươi?",o:["Do huyết tương chứa một lượng lớn bilirubin.","Do sự hiện diện của hemoglobin trong các tế bào hồng cầu.","Do các protein albumin và globulin có màu vàng.","Do nồng độ cao của các ion natri và clo."],a:1},
+{id:"g3-15",q:"Khi chọc dò dịch não tủy của một bệnh nhân bị viêm màng não do vi khuẩn, kết quả nào sau đây được mong đợi nhất?",o:["Dịch trong, áp lực bình thường, protein và glucose bình thường.","Dịch đục, áp lực tăng, protein tăng và glucose giảm.","Dịch có màu hồng, áp lực giảm, protein bình thường và glucose tăng.","Dịch có màu vàng chanh, áp lực bình thường, protein giảm và glucose bình thường."],a:1},
+{id:"g3-16",q:"Một bệnh nhân mắc bệnh đa u tủy (multiple myeloma) có nồng độ protein toàn phần trong máu rất cao. Điều này chủ yếu là do sự gia tăng bất thường của loại protein nào?",o:["Albumin","Fibrinogen","Globulin miễn dịch (gamma-globulin)","Hemoglobin"],a:2},
+{id:"g3-17",q:"Tắc nghẽn ống thoát thủy dịch (vùng bè) ở mắt sẽ dẫn đến hậu quả trực tiếp nào?",o:["Đục thủy tinh thể","Tăng nhãn áp","Bong võng mạc","Khô mắt"],a:1},
+{id:"g3-18",q:"Một người bị mất nước nặng do tiêu chảy. Giá trị Hematocrit (Hct) của người này có khả năng thay đổi như thế nào?",o:["Giảm vì hồng cầu bị phá hủy.","Tăng vì thể tích huyết tương giảm.","Không thay đổi vì số lượng hồng cầu không đổi.","Giảm vì tủy xương giảm sản xuất hồng cầu."],a:1},
+{id:"g3-19",q:"Tại sao việc tiêm trực tiếp nước cất (môi trường nhược trương) vào tĩnh mạch lại cực kỳ nguy hiểm?",o:["Vì nước cất sẽ làm tăng áp suất keo của huyết tương một cách đột ngột.","Vì nước cất sẽ gây ra hiện tượng thẩm thấu làm hồng cầu trương phồng và vỡ hàng loạt.","Vì nước cất làm loãng các yếu tố đông máu gây ra tình trạng chảy máu không kiểm soát.","Vì nước cất không chứa glucose, gây hạ đường huyết cấp tính cho bệnh nhân."],a:1},
+{id:"g3-20",q:"So sánh chức năng của Albumin và Gamma-globulin trong huyết tương, nhận định nào sau đây là chính xác nhất?",o:["Cả hai đều có vai trò chính trong vận chuyển oxy và carbon dioxide.","Albumin chủ yếu duy trì áp suất vật lý (áp suất keo), trong khi Gamma-globulin thực hiện chức năng miễn dịch đặc hiệu.","Albumin tham gia vào quá trình đông máu, còn Gamma-globulin vận chuyển các chất dinh dưỡng.","Albumin được sản xuất bởi các tế bào miễn dịch, còn Gamma-globulin được sản xuất tại gan."],a:1}
+],
+// G4: Chủ đề 4: Vận chuyển chất qua màng tế bào (20 Câu)
+[
+{id:"g4-1",q:"Hình thức vận chuyển nào sau đây không cần năng lượng ATP?",o:["Bơm Natri-Kali","Vận chuyển chủ động","Nhập bào","Khuếch tán đơn thuần"],a:3},
+{id:"g4-2",q:"Sự di chuyển của nước qua màng bán thấm được gọi là gì?",o:["Siêu lọc","Khuếch tán được hỗ trợ","Thẩm thấu","Xuất bào"],a:2},
+{id:"g4-3",q:"Loại protein nào trên màng tế bào giúp vận chuyển các ion như Na+, K+?",o:["Protein kênh","Protein thụ thể","Glycoprotein","Cholesterol"],a:0},
+{id:"g4-4",q:"Vận chuyển chủ động di chuyển các chất như thế nào so với gradient nồng độ?",o:["Cùng chiều gradient nồng độ.","Ngược chiều gradient nồng độ.","Không phụ thuộc vào gradient nồng độ.","Luôn luôn vào bên trong tế bào."],a:1},
+{id:"g4-5",q:"Việc tế bào \"nuốt\" các giọt dịch từ môi trường bên ngoài được gọi là gì?",o:["Thực bào","Ẩm bào","Xuất bào","Khuếch tán"],a:1},
+{id:"g4-6",q:"Chất nào sau đây có thể dễ dàng đi qua lớp kép phospholipid của màng tế bào bằng khuếch tán đơn thuần?",o:["Ion Natri (Na+)","Phân tử glucose","Phân tử oxy (O2)","Phân tử protein"],a:2},
+{id:"g4-7",q:"Hình thức \"xuất bào\" (exocytosis) phục vụ mục đích gì cho tế bào?",o:["Hấp thu các chất dinh dưỡng cần thiết.","Bài tiết các chất ra khỏi tế bào.","Phân hủy các chất thải trong tế bào.","Tạo ra năng lượng cho tế bào hoạt động."],a:1},
+{id:"g4-8",q:"Vận chuyển glucose vào hầu hết các tế bào trong cơ thể cần đến hình thức nào?",o:["Khuếch tán đơn thuần","Thẩm thấu","Khuếch tán được hỗ trợ","Bơm proton"],a:2},
+{id:"g4-9",q:"Hiện tượng thẩm thấu (osmosis) khác với khuếch tán đơn thuần chủ yếu ở điểm nào?",o:["Thẩm thấu cần năng lượng ATP để hoạt động.","Thẩm thấu là sự di chuyển của nước qua màng bán thấm.","Thẩm thấu chỉ xảy ra với các chất tan có kích thước lớn.","Thẩm thấu vận chuyển chất tan từ nơi nồng độ thấp đến cao."],a:1},
+{id:"g4-10",q:"Tại sao bơm Na+-K+ (Na+-K+ ATPase) lại quan trọng đối với việc duy trì điện thế màng?",o:["Nó bơm 3 ion Na+ ra ngoài và 2 ion K+ vào trong, tạo ra sự chênh lệch điện tích.","Nó bơm 2 ion Na+ ra ngoài và 3 ion K+ vào trong, làm cho bên trong màng dương hơn.","Nó chỉ bơm ion Na+ ra khỏi tế bào, không bơm ion K+ vào trong.","Nó vận chuyển Na+ và K+ theo cùng chiều gradient nồng độ của chúng."],a:0},
+{id:"g4-11",q:"Sự khác biệt giữa vận chuyển chủ động nguyên phát và thứ phát là gì?",o:["Nguyên phát dùng ATP trực tiếp, thứ phát dùng năng lượng từ gradient ion tạo bởi vận chuyển nguyên phát.","Nguyên phát vận chuyển ion, thứ phát vận chuyển các phân tử hữu cơ lớn.","Nguyên phát luôn vận chuyển một chất, thứ phát luôn vận chuyển hai chất cùng lúc.","Nguyên phát xảy ra ở mọi tế bào, thứ phát chỉ xảy ra ở tế bào thần kinh."],a:0},
+{id:"g4-12",q:"Việc hấp thu thuốc từ đường uống vào máu phụ thuộc nhiều vào đặc tính nào của thuốc?",o:["Tính tan trong nước và kích thước lớn.","Tính tan trong lipid và kích thước nhỏ.","Chỉ phụ thuộc vào liều lượng của thuốc.","Chỉ phụ thuộc vào độ pH của dạ dày."],a:1},
+{id:"g4-13",q:"Tế bào hồng cầu khi được đặt vào dung dịch muối ưu trương sẽ xảy ra hiện tượng gì?",o:["Tế bào sẽ trương phồng và có thể vỡ ra.","Tế bào sẽ co rúm lại do mất nước.","Tế bào sẽ không thay đổi hình dạng.","Tế bào sẽ tích cực bơm muối ra ngoài."],a:1},
+{id:"g4-14",q:"Tại sao ngộ độc Cyanide lại gây chết người nhanh chóng bằng cách tác động lên vận chuyển chất?",o:["Nó ngăn chặn các kênh Natri, làm ngừng điện thế hoạt động.","Nó phá hủy lớp kép phospholipid của màng tế bào.","Nó ức chế enzyme cytochrome oxidase trong chuỗi hô hấp tế bào, làm ngừng sản xuất ATP.","Nó hoạt hóa tất cả các bơm ion trên màng, làm cạn kiệt năng lượng."],a:2},
+{id:"g4-15",q:"Ở tế bào niêm mạc ruột non, glucose được đồng vận chuyển với ion nào để đi từ lòng ruột vào tế bào, ngược gradient nồng độ của glucose?",o:["Ion Kali (K+)","Ion Clo (Cl-)","Ion Calci (Ca2+)","Ion Natri (Na+)"],a:3},
+{id:"g4-16",q:"Bệnh xơ nang (Cystic Fibrosis) là do đột biến gen mã hóa cho một protein kênh trên màng. Protein kênh này có chức năng vận chuyển ion nào?",o:["Kênh Natri","Kênh Kali","Kênh Clo","Kênh Calci"],a:2},
+{id:"g4-17",q:"Thuốc lợi tiểu Furosemide hoạt động bằng cách ức chế một hệ thống đồng vận chuyển ở nhánh lên của quai Henle. Hệ thống này có chức năng tái hấp thu các ion nào?",o:["Na+-K+-2Cl-","Na+-Glucose","Na+-H+","K+-Cl-"],a:0},
+{id:"g4-18",q:"Một loại độc tố làm mở vĩnh viễn các kênh Na+ trên màng tế bào thần kinh. Hậu quả tức thì sẽ là gì?",o:["Tế bào sẽ bị tăng phân cực (hyperpolarization).","Tế bào sẽ bị khử cực liên tục và không thể tái phân cực.","Điện thế nghỉ của màng sẽ trở nên âm hơn.","Sẽ không có ảnh hưởng gì đến điện thế màng."],a:1},
+{id:"g4-19",q:"Tại sao trong điều trị tiêu chảy cấp gây mất nước, dung dịch bù nước và điện giải đường uống (ORS) lại chứa cả glucose và muối (NaCl)?",o:["Glucose chỉ để cung cấp năng lượng cho bệnh nhân đang kiệt sức.","Muối chỉ để bù lại lượng muối đã mất qua phân.","Glucose giúp tăng cường hấp thu Natri và nước qua cơ chế đồng vận chuyển Na+-Glucose (SGLT1).","Glucose và muối kết hợp để tiêu diệt vi khuẩn gây bệnh trong đường ruột."],a:2},
+{id:"g4-20",q:"Đánh giá vai trò của các hình thức vận chuyển trong việc hấp thu một viên thuốc Aspirin (acid acetylsalicylic, một acid yếu) tại dạ dày (môi trường pH ~2)?",o:["Aspirin sẽ không được hấp thu vì nó là một acid.","Aspirin sẽ được hấp thu chủ yếu qua vận chuyển chủ động.","Aspirin tồn tại ở dạng không ion hóa, tan trong lipid, nên dễ khuếch tán qua màng.","Aspirin sẽ được hấp thu chủ yếu qua các kênh protein đặc hiệu."],a:2}
+],
+// G5: Chủ đề 5: Điện thế màng và điện thế hoạt động (20 Câu)
+[
+{id:"g5-1",q:"Điện thế nghỉ của màng tế bào có giá trị âm ở bên trong so với bên ngoài là do đâu?",o:["Sự chênh lệch nồng độ ion Na+ cao hơn ở bên trong tế bào.","Sự di chuyển của các ion Cl- ra khỏi tế bào.","Sự rò rỉ của ion K+ ra ngoài qua các kênh K+ và hoạt động của bơm Na-K.","Sự tích tụ của các ion Ca2+ ở bên trong tế bào."],a:2},
+{id:"g5-2",q:"Giai đoạn điện thế màng trở nên dương hơn (từ -70mV tiến về 0 và cao hơn) được gọi là gì?",o:["Tái phân cực","Ưu phân cực","Khử cực","Điện thế ngưỡng"],a:2},
+{id:"g5-3",q:"Sự khởi đầu của một điện thế hoạt động trong tế bào thần kinh chủ yếu do sự mở của kênh ion nào?",o:["Kênh Na+ cổng điện thế","Kênh K+ cổng điện thế","Kênh Cl- cổng cơ học","Kênh Ca2+ cổng phối tử"],a:0},
+{id:"g5-4",q:"Giai đoạn tái phân cực (repolarization) của điện thế hoạt động chủ yếu do sự kiện nào gây ra?",o:["Sự đóng của kênh Na+ và mở của kênh K+ cổng điện thế.","Sự mở đồng thời của cả kênh Na+ và kênh K+.","Sự hoạt động mạnh mẽ của bơm Na+-K+ ATPase.","Sự tràn vào của các ion Cl- qua các kênh mới mở."],a:0},
+{id:"g5-5",q:"Hiện tượng \"tất cả hoặc không\" của điện thế hoạt động có nghĩa là gì?",o:["Một kích thích yếu sẽ tạo ra một điện thế hoạt động yếu.","Nếu kích thích đạt ngưỡng, một điện thế hoạt động đầy đủ sẽ được tạo ra; nếu không, sẽ không có gì xảy ra.","Tất cả các tế bào thần kinh trong một dây thần kinh đều phải phát xung cùng lúc.","Điện thế hoạt động có thể có biên độ lớn hoặc nhỏ tùy thuộc vào loại hormone."],a:1},
+{id:"g5-6",q:"Chất dẫn truyền thần kinh (neurotransmitter) được giải phóng từ đầu tận cùng của axon khi có sự kiện nào xảy ra?",o:["Sự tái phân cực hoàn toàn của màng.","Sự tràn vào của ion Ca2+ qua các kênh calci cổng điện thế.","Sự hoạt động của bơm Na+-K+ tại cúc tận cùng.","Sự gắn của hormone vào thụ thể trên màng sau synap."],a:1},
+{id:"g5-7",q:"Giai đoạn trơ tuyệt đối (absolute refractory period) là khoảng thời gian mà:",o:["Một kích thích mạnh hơn có thể tạo ra một điện thế hoạt động mới.","Không một kích thích nào, dù mạnh đến đâu, có thể tạo ra một điện thế hoạt động thứ hai.","Tế bào thần kinh ở trạng thái nghỉ ngơi hoàn toàn.","Chỉ có các hormone mới có thể kích thích được tế bào."],a:1},
+{id:"g5-8",q:"Hormone tác động lên tế bào đích bằng cách nào?",o:["Chỉ bằng cách thay đổi trực tiếp nồng độ ion trong tế bào.","Gắn vào các thụ thể đặc hiệu trên hoặc trong tế bào.","Phá vỡ cấu trúc màng tế bào để đi vào bên trong.","Luôn luôn gây ra một điện thế hoạt động tức thì."],a:1},
+{id:"g5-9",q:"Tại sao sợi thần kinh có bao myelin lại dẫn truyền xung thần kinh nhanh hơn sợi không có bao myelin?",o:["Vì bao myelin làm tăng đường kính của sợi trục.","Vì bao myelin chứa rất nhiều kênh Na+ và K+.","Vì điện thế hoạt động nhảy cóc từ eo Ranvier này sang eo Ranvier khác.","Vì bao myelin giúp giảm điện trở bên trong của sợi trục."],a:2},
+{id:"g5-10",q:"Một chất độc có tác dụng ngăn chặn các kênh K+ cổng điện thế mở ra. Điều này sẽ ảnh hưởng đến điện thế hoạt động như thế nào?",o:["Ngăn không cho pha khử cực xảy ra.","Làm cho pha khử cực diễn ra nhanh hơn bình thường.","Kéo dài đáng kể pha tái phân cực.","Làm cho điện thế nghỉ trở nên dương hơn."],a:2},
+{id:"g5-11",q:"Hormone steroid (ví dụ: cortisol, testosterone) gây ra tác dụng của chúng chậm hơn so với hormone peptide (ví dụ: insulin, adrenaline) vì sao?",o:["Vì chúng có kích thước phân tử lớn hơn nhiều.","Vì chúng phải di chuyển trong máu một quãng đường xa hơn.","Vì thụ thể của chúng nằm bên trong tế bào và chúng tác động bằng cách thay đổi sự phiên mã gen.","Vì chúng bị phá hủy nhanh chóng bởi các enzyme trong máu."],a:2},
+{id:"g5-12",q:"Điện thế sau synap ức chế (IPSP) làm cho màng sau synap khó đạt ngưỡng để tạo điện thế hoạt động hơn. Cơ chế gây ra IPSP thường là gì?",o:["Sự mở của các kênh Na+.","Sự mở của các kênh Ca2+.","Sự mở của các kênh Cl- hoặc kênh K+.","Sự đóng của tất cả các kênh ion."],a:2},
+{id:"g5-13",q:"Thuốc gây tê cục bộ như Lidocaine hoạt động bằng cách nào để giảm đau?",o:["Tăng cường hoạt động của bơm Na+-K+.","Ngăn chặn các kênh Na+ cổng điện thế.","Phá hủy các thụ thể cảm nhận đau.","Ức chế giải phóng chất dẫn truyền thần kinh ức chế."],a:1},
+{id:"g5-14",q:"Trong bệnh nhược cơ (myasthenia gravis), cơ thể sản xuất tự kháng thể chống lại cấu trúc nào tại synap thần kinh-cơ?",o:["Các kênh Na+ cổng điện thế trên sợi cơ.","Các thụ thể Acetylcholine trên màng sau synap (màng sợi cơ).","Enzyme Acetylcholinesterase trong khe synap.","Các kênh Ca2+ tại đầu tận cùng của neuron vận động."],a:1},
+{id:"g5-15",q:"Nồng độ ion K+ trong máu tăng cao (hyperkalemia) sẽ ảnh hưởng đến điện thế nghỉ của tế bào thần kinh và cơ như thế nào?",o:["Làm cho điện thế nghỉ trở nên âm hơn (ưu phân cực).","Làm cho điện thế nghỉ trở nên bớt âm (khử cực một phần).","Không ảnh hưởng gì đến điện thế nghỉ.","Làm mất hoàn toàn điện thế nghỉ."],a:1},
+{id:"g5-16",q:"Một bệnh nhân bị ngộ độc một loại thuốc ức chế enzyme Acetylcholinesterase. Triệu chứng nào sau đây có khả năng xảy ra nhất tại các synap thần kinh-cơ?",o:["Co cứng cơ liên tục.","Liệt mềm hoàn toàn các cơ.","Không có ảnh hưởng gì đến chức năng cơ.","Chỉ ảnh hưởng đến cơ trơn, không ảnh hưởng cơ vân."],a:0},
+{id:"g5-17",q:"Hormone Adrenaline (Epinephrine) gắn vào thụ thể beta-adrenergic trên tế bào cơ tim. Tác dụng của nó là tăng nhịp tim và sức co bóp tim. Cơ chế phân tử nào sau đây có khả năng nhất?",o:["Ức chế bơm Na-K, gây khử cực màng.","Hoạt hóa hệ thống truyền tin thứ hai (adenylyl cyclase -> cAMP), làm tăng dòng Ca2+ vào tế bào.","Ngăn chặn các kênh K+, làm kéo dài điện thế hoạt động.","Gắn trực tiếp vào DNA và thay đổi biểu hiện gen."],a:1},
+{id:"g5-18",q:"Nọc độc của cá nóc (tetrodotoxin - TTX) là một chất độc thần kinh cực mạnh. Nó gây liệt cơ và tử vong bằng cách nào?",o:["Chẹn các kênh K+ cổng điện thế.","Chẹn các kênh Na+ cổng điện thế.","Chẹn các thụ thể Acetylcholine.","Hoạt hóa vĩnh viễn các kênh Na+."],a:1},
+{id:"g5-19",q:"Trong tình trạng tăng K+ máu nặng, mặc dù điện thế nghỉ trở nên bớt âm (gần ngưỡng hơn), tại sao bệnh nhân lại có triệu chứng yếu cơ, liệt mềm thay vì tăng co cơ?",o:["Vì nồng độ K+ cao trực tiếp làm yếu liên kết actin-myosin.","Vì tình trạng khử cực màng kéo dài làm cho các kênh Na+ cổng điện thế chuyển sang trạng thái bị bất hoạt.","Vì K+ máu cao làm giảm giải phóng Acetylcholine từ đầu tận cùng thần kinh.","Vì tim ngừng đập trước khi các cơ khác bị ảnh hưởng."],a:1},
+{id:"g5-20",q:"So sánh tác động của một chất dẫn truyền thần kinh kích thích (ví dụ: Glutamate) và một hormone steroid (ví dụ: Cortisol) lên một neuron, sự khác biệt cơ bản nhất về thời gian và cơ chế là gì?",o:["Cả hai đều tác động nhanh như nhau thông qua các kênh ion.","Glutamate tác động nhanh (mili giây) qua kênh ion, Cortisol tác động chậm (giờ, ngày) qua thay đổi biểu hiện gen.","Cortisol tác động nhanh qua thụ thể màng, Glutamate tác động chậm qua thụ thể trong nhân.","Glutamate gây ưu phân cực, trong khi Cortisol luôn gây khử cực."],a:1}
+],
+// G6: Chủ đề 6: Điều hòa thân nhiệt và sốt (20 Câu)
+[
+{id:"g6-1",q:"Trung tâm điều hòa thân nhiệt chính của cơ thể nằm ở đâu?",o:["Vỏ não","Tiểu não","Vùng dưới đồi (Hypothalamus)","Hành tủy"],a:2},
+{id:"g6-2",q:"Hình thức mất nhiệt nào là chủ yếu khi cơ thể tiếp xúc trực tiếp với một vật lạnh hơn?",o:["Dẫn nhiệt (Conduction)","Đối lưu (Convection)","Bức xạ (Radiation)","Bay hơi (Evaporation)"],a:0},
+{id:"g6-3",q:"Khi cơ thể quá nóng, đáp ứng sinh lý nào sau đây sẽ xảy ra để làm mát?",o:["Co mạch máu ngoại vi.","Run cơ.","Giãn mạch máu ngoại vi và đổ mồ hôi.","Tăng chuyển hóa cơ bản."],a:2},
+{id:"g6-4",q:"Run cơ (shivering) giúp tạo nhiệt cho cơ thể thông qua cơ chế nào?",o:["Tăng cường lưu thông máu.","Giảm mất nhiệt qua da.","Các cơn co cơ không chủ ý chuyển hóa năng lượng thành nhiệt.","Kích thích vùng dưới đồi tăng điểm đặt nhiệt."],a:2},
+{id:"g6-5",q:"Các chất gây sốt được gọi chung là gì?",o:["Pyrogen","Cryogen","Pathogen","Antigen"],a:0},
+{id:"g6-6",q:"Hình thức mất nhiệt qua sự chuyển động của dòng không khí hoặc dòng nước được gọi là gì?",o:["Dẫn nhiệt","Đối lưu","Bức xạ","Thẩm thấu"],a:1},
+{id:"g6-7",q:"Lớp mỡ dưới da giúp giữ nhiệt cho cơ thể chủ yếu bằng cách nào?",o:["Tăng cường sản xuất nhiệt.","Đóng vai trò như một lớp cách nhiệt, giảm dẫn nhiệt.","Tăng cường lưu thông máu đến da.","Phản xạ lại bức xạ nhiệt từ môi trường."],a:1},
+{id:"g6-8",q:"Sốt được định nghĩa là gì?",o:["Sự tăng thân nhiệt do môi trường quá nóng.","Sự tăng thân nhiệt do hoạt động thể chất quá mức.","Sự tăng thân nhiệt do điểm đặt nhiệt ở vùng dưới đồi tăng lên.","Sự giảm thân nhiệt dưới mức bình thường."],a:2},
+{id:"g6-9",q:"Tại sao khi bị sốt, ở giai đoạn đầu người bệnh lại cảm thấy rét run và da tái nhợt?",o:["Vì nhiệt độ môi trường đột ngột giảm xuống.","Vì điểm đặt nhiệt ở vùng dưới đồi đã tăng lên, khiến cơ thể cảm thấy \"lạnh\" so với điểm đặt mới.","Vì cơ thể đang mất nhiệt rất nhanh qua da.","Vì các chất gây sốt trực tiếp gây ra cảm giác ớn lạnh."],a:1},
+{id:"g6-10",q:"Gió làm tăng tốc độ mất nhiệt của cơ thể chủ yếu thông qua cơ chế nào?",o:["Tăng cường dẫn nhiệt.","Tăng cường đối lưu và bay hơi.","Tăng cường bức xạ nhiệt.","Giảm sản xuất nhiệt của cơ thể."],a:1},
+{id:"g6-11",q:"Sự khác biệt cơ bản giữa sốt và tăng thân nhiệt (hyperthermia) là gì?",o:["Sốt là do nhiễm trùng, còn tăng thân nhiệt là do say nắng.","Trong sốt, điểm đặt nhiệt tăng; trong tăng thân nhiệt, điểm đặt nhiệt bình thường nhưng cơ thể không thể thải nhiệt đủ.","Sốt luôn có lợi, còn tăng thân nhiệt luôn có hại.","Thuốc hạ sốt có tác dụng với tăng thân nhiệt nhưng không có tác dụng với sốt."],a:1},
+{id:"g6-12",q:"Mặc nhiều lớp quần áo mỏng giúp giữ ấm hiệu quả hơn một lớp quần áo dày. Nguyên tắc vật lý chính ở đây là gì?",o:["Nhiều lớp vải có khả năng phản xạ nhiệt tốt hơn.","Các lớp không khí bị giữ lại giữa các lớp quần áo đóng vai trò cách nhiệt hiệu quả.","Nhiều lớp quần áo làm tăng sản xuất nhiệt của cơ thể.","Vải mỏng có khả năng chống lại sự đối lưu của không khí."],a:1},
+{id:"g6-13",q:"Mất nhiệt qua bức xạ (radiation) là quá trình như thế nào?",o:["Truyền nhiệt qua tiếp xúc trực tiếp.","Truyền nhiệt qua sự bay hơi của nước.","Phát ra các sóng điện từ (tia hồng ngoại) từ cơ thể ra môi trường xung quanh.","Truyền nhiệt thông qua chuyển động của dòng không khí."],a:2},
+{id:"g6-14",q:"Các chất gây sốt ngoại sinh (ví dụ: lipopolysaccharide từ vi khuẩn) gây sốt bằng cách nào?",o:["Trực tiếp đi lên não và làm tăng điểm đặt nhiệt.","Kích thích các tế bào miễn dịch (đại thực bào) của cơ thể sản xuất ra các chất gây sốt nội sinh (cytokine).","Làm tê liệt các cơ chế thải nhiệt của cơ thể.","Gây co mạch toàn thân làm tăng nhiệt độ cơ thể."],a:1},
+{id:"g6-15",q:"Một người bị lạc trong bão tuyết và quần áo bị ướt. Tại sao tình trạng hạ thân nhiệt của người này lại diễn ra nhanh hơn nhiều so với khi quần áo khô?",o:["Vì nước làm tăng khả năng sản xuất nhiệt của cơ thể.","Vì nước dẫn nhiệt tốt hơn không khí khoảng 25 lần.","Vì nước ngăn cản sự mất nhiệt do bức xạ.","Vì nước kích thích trung tâm điều nhiệt ở vùng dưới đồi."],a:1},
+{id:"g6-16",q:"Thuốc hạ sốt như Paracetamol (Acetaminophen) hoặc Aspirin có tác dụng hạ sốt nhưng không làm giảm thân nhiệt của người bình thường. Cơ chế tác dụng của chúng là gì?",o:["Làm tăng lưu lượng máu ra da để thải nhiệt.","Ức chế enzyme cyclooxygenase (COX), làm giảm tổng hợp Prostaglandin E2 (PGE2) ở vùng dưới đồi.","Trực tiếp làm giảm điểm đặt nhiệt xuống dưới mức bình thường.","Kích thích cơ thể đổ mồ hôi một cách ồ ạt."],a:1},
+{id:"g6-17",q:"Một vận động viên marathon đang thi đấu trong điều kiện thời tiết nóng và ẩm. Cơ chế thải nhiệt nào của anh ta bị ảnh hưởng nhiều nhất?",o:["Dẫn nhiệt","Đối lưu","Bức xạ","Bay hơi mồ hôi"],a:3},
+{id:"g6-18",q:"Trẻ sơ sinh, đặc biệt là trẻ đẻ non, có nguy cơ hạ thân nhiệt cao hơn người lớn vì sao?",o:["Vì chúng có lớp mỡ dưới da dày hơn người lớn.","Vì tỷ lệ diện tích bề mặt da so với khối lượng cơ thể lớn hơn.","Vì trung tâm điều nhiệt của chúng chưa hoạt động.","Vì chúng có khả năng run cơ để tạo nhiệt tốt hơn người lớn."],a:1},
+{id:"g6-19",q:"Việc sử dụng bức xạ hồng ngoại trong chẩn đoán hình ảnh y khoa (thermography) để phát hiện các khối u vú dựa trên nguyên tắc nào?",o:["Khối u có khả năng phản xạ tia hồng ngoại tốt hơn mô lành.","Khối u có nhiệt độ thấp hơn so với các mô xung quanh.","Các khối u ác tính thường có hoạt động chuyển hóa và tưới máu cao, làm cho vùng đó có nhiệt độ cao hơn mô lành.","Bức xạ hồng ngoại có thể tiêu diệt các tế bào ung thư."],a:2},
+{id:"g6-20",q:"Một người đang sốt cao 40°C. Sau khi uống thuốc hạ sốt, anh ta bắt đầu vã mồ hôi và da đỏ bừng lên. Hãy phân tích hiện tượng sinh lý này.",o:["Thuốc hạ sốt trực tiếp gây ra phản ứng dị ứng làm đỏ da và vã mồ hôi.","Điểm đặt nhiệt ở vùng dưới đồi đã được hạ xuống mức bình thường, nhưng nhiệt độ cơ thể vẫn đang là 40°C.","Đây là dấu hiệu cho thấy tình trạng nhiễm trùng đang trở nên nặng hơn.","Cơ thể đang cố gắng tăng nhiệt độ lên cao hơn nữa để chống lại tác nhân gây bệnh."],a:1}
+],
+// G7: Chủ đề 7: Chuyển hóa năng lượng (20 Câu)
+[
+{id:"g7-1",q:"Phân tử nào được coi là \"đồng tiền năng lượng\" chính của tế bào, cung cấp năng lượng trực tiếp cho hầu hết các hoạt động sống?",o:["Glucose","Glycogen","Adenosine Triphosphate (ATP)","Acid béo"],a:2},
+{id:"g7-2",q:"Dạng dự trữ glucose chính ở gan và cơ của động vật là gì?",o:["Tinh bột","Glycogen","Cellulose","Triglyceride"],a:1},
+{id:"g7-3",q:"Quá trình phân giải glucose thành pyruvate trong bào tương được gọi là gì?",o:["Chu trình Krebs","Chuỗi chuyền electron","Đường phân (Glycolysis)","Tân tạo glucose"],a:2},
+{id:"g7-4",q:"Năng lượng dài hạn trong cơ thể được lưu trữ chủ yếu dưới dạng nào?",o:["Protein trong cơ","Glycogen trong gan","Triglyceride trong mô mỡ","ATP trong tất cả các tế bào"],a:2},
+{id:"g7-5",q:"Giai đoạn nào của hô hấp tế bào tạo ra nhiều ATP nhất?",o:["Đường phân","Tân tạo glucose","Chu trình Krebs","Chuỗi chuyền electron và phosphoryl hóa oxy hóa"],a:3},
+{id:"g7-6",q:"Hormone nào có tác dụng làm giảm nồng độ glucose trong máu bằng cách thúc đẩy tế bào hấp thu glucose?",o:["Glucagon","Insulin","Cortisol","Adrenaline"],a:1},
+{id:"g7-7",q:"Trong điều kiện kỵ khí (thiếu oxy), pyruvate sẽ được chuyển hóa thành chất gì trong cơ bắp?",o:["Acetyl-CoA","Acid lactic (Lactate)","Ethanol","Carbon dioxide"],a:1},
+{id:"g7-8",q:"Chu trình Krebs (chu trình acid citric) diễn ra ở đâu trong tế bào?",o:["Bào tương","Nhân tế bào","Lưới nội chất","Chất nền của ty thể (Mitochondrial matrix)"],a:3},
+{id:"g7-9",q:"Tại sao cơ thể lại dự trữ năng lượng dưới dạng glycogen và chất béo thay vì chỉ dự trữ một lượng lớn ATP?",o:["Vì ATP là một phân tử không ổn định và không phù hợp cho việc lưu trữ dài hạn.","Vì ATP có khối lượng phân tử quá lớn nên chiếm nhiều không gian.","Vì quá trình tổng hợp glycogen và chất béo không cần năng lượng.","Vì tế bào không có khả năng vận chuyển ATP qua màng."],a:0},
+{id:"g7-10",q:"Cơn đói cồn cào thường xuất hiện khi nồng độ glucose trong máu giảm. Hormone nào đóng vai trò chính trong việc huy động năng lượng dự trữ để chống lại tình trạng này?",o:["Insulin","Leptin","Glucagon","Ghrelin"],a:2},
+{id:"g7-11",q:"Sau một bữa ăn giàu carbohydrate, cơ thể sẽ ưu tiên lưu trữ năng lượng như thế nào?",o:["Chuyển hóa ngay lập tức tất cả glucose thành chất béo.","Bù đắp lượng glycogen đã cạn kiệt ở gan và cơ, sau đó chuyển glucose dư thừa thành chất béo.","Bài tiết toàn bộ lượng glucose dư thừa qua nước tiểu.","Chỉ sử dụng glucose cho não và dự trữ phần còn lại dưới dạng protein."],a:1},
+{id:"g7-12",q:"Để hạn chế cơn đói cồn cào giữa các bữa ăn, loại thực phẩm nào sau đây có hiệu quả kéo dài cảm giác no nhất?",o:["Thực phẩm giàu đường đơn (kẹo, nước ngọt).","Thực phẩm giàu chất xơ, protein và chất béo lành mạnh.","Thực phẩm chỉ chứa carbohydrate tinh chế (bánh mì trắng).","Uống một lượng lớn nước lọc ngay trước bữa ăn."],a:1},
+{id:"g7-13",q:"Tầng nấc đầu tiên mà cơ thể lấy ATP từ glucose là gì, và nó có yêu cầu oxy không?",o:["Chu trình Krebs, yêu cầu oxy.","Đường phân, không yêu cầu oxy.","Chuỗi chuyền electron, yêu cầu oxy.","Lên men lactic, không yêu cầu oxy."],a:1},
+{id:"g7-14",q:"Tại sao não lại phụ thuộc gần như hoàn toàn vào glucose để lấy năng lượng?",o:["Vì não không có ty thể để oxy hóa acid béo.","Vì acid béo không thể đi qua hàng rào máu-não.","Vì glucose cung cấp nhiều năng lượng trên mỗi gram hơn acid béo.","Vì não chỉ có thể chuyển hóa năng lượng trong điều kiện kỵ khí."],a:1},
+{id:"g7-15",q:"Một người đang trong tình trạng nhịn đói kéo dài (hơn 24-48 giờ). Nguồn năng lượng chính cho cơ thể lúc này đến từ đâu?",o:["Phân giải glycogen từ cơ bắp.","Phân giải triglyceride từ mô mỡ thành acid béo và glycerol.","Chỉ sử dụng lượng glucose còn lại trong máu.","Phân giải protein từ não bộ."],a:1},
+{id:"g7-16",q:"Trong bệnh đái tháo đường type 1, do thiếu hụt insulin, tế bào không thể sử dụng glucose hiệu quả. Cơ thể sẽ bù đắp bằng cách tăng cường chuyển hóa chất nào, dẫn đến sản sinh ra thể ceton (ketone bodies)?",o:["Protein","Acid béo","Acid nucleic","Vitamin"],a:1},
+{id:"g7-17",q:"Một vận động viên chạy nước rút 100m sử dụng năng lượng chủ yếu từ hệ thống nào?",o:["Hệ thống hiếu khí (oxy hóa glucose và acid béo).","Hệ thống phosphagen (ATP và Creatine Phosphate có sẵn).","Chỉ từ việc phân giải chất béo.","Chỉ từ việc phân giải glycogen ở gan."],a:1},
+{id:"g7-18",q:"Một người áp dụng chế độ ăn rất ít carbohydrate (ketogenic diet). Sau vài ngày, não của người này sẽ bắt đầu sử dụng nguồn năng lượng thay thế nào?",o:["Chỉ sử dụng protein.","Chỉ sử dụng acid béo.","Thể ceton (Ketone bodies).","Acid lactic."],a:2},
+{id:"g7-19",q:"So sánh hiệu quả sản xuất ATP từ một phân tử glucose và một phân tử acid béo (ví dụ: acid palmitic, 16 carbon), nhận định nào đúng?",o:["Glucose tạo ra nhiều ATP hơn acid béo trên cùng một khối lượng.","Acid béo tạo ra nhiều ATP hơn đáng kể so với glucose.","Cả hai đều tạo ra lượng ATP tương đương nhau.","Chỉ có glucose mới có thể tạo ra ATP trong ty thể."],a:1},
+{id:"g7-20",q:"Đánh giá các tầng nấc huy động năng lượng từ glucose trong một tế bào cơ khi chuyển từ nghỉ ngơi sang hoạt động gắng sức tối đa (ví dụ: nâng tạ nặng)?",o:["Cơ thể sẽ ngay lập tức sử dụng chuỗi chuyền electron vì nó hiệu quả nhất.","Cơ thể sẽ chỉ sử dụng glycogen từ gan được vận chuyển đến.","Thứ tự sẽ là: ATP có sẵn -> Creatine Phosphate -> Đường phân kỵ khí từ glycogen tại cơ.","Cơ thể sẽ chỉ sử dụng hệ thống hiếu khí vì nó bền vững hơn."],a:2}
+],
+// G8: Chủ đề 8: Cân bằng và rối loạn chuyển hóa nước – điện giải (20 Câu)
+[
+{id:"g8-1",q:"Ion nào là cation chính của dịch ngoại bào, quyết định phần lớn áp suất thẩm thấu của dịch này?",o:["Kali (K+)","Magie (Mg2+)","Natri (Na+)","Calci (Ca2+)"],a:2},
+{id:"g8-2",q:"Hormone nào có tác dụng tăng tái hấp thu nước ở ống lượn xa và ống góp của thận?",o:["Aldosterone","Hormone chống bài niệu (ADH)","Hormone cận giáp (PTH)","Insulin"],a:1},
+{id:"g8-3",q:"Tình trạng mất nước trong đó lượng nước mất nhiều hơn lượng Natri mất được gọi là gì?",o:["Mất nước ưu trương","Mất nước nhược trương","Mất nước đẳng trương","Phù nề"],a:0},
+{id:"g8-4",q:"Hormone Aldosterone do vỏ thượng thận tiết ra có tác dụng chính là gì?",o:["Tăng tái hấp thu K+ và thải Na+","Tăng tái hấp thu Na+ và thải K+","Chỉ tăng tái hấp thu nước","Giảm tái hấp thu cả Na+ và K+"],a:1},
+{id:"g8-5",q:"Tiêu chảy cấp, nôn nhiều là nguyên nhân phổ biến nhất dẫn đến loại rối loạn nào?",o:["Thừa nước toàn thân","Mất nước và điện giải","Tăng Kali máu","Hạ Natri máu do pha loãng"],a:1},
+{id:"g8-6",q:"Dấu hiệu lâm sàng nào sau đây thường gặp ở bệnh nhân mất nước nặng?",o:["Da căng bóng, phù chi.","Mắt trũng, da khô, khát nước.","Tĩnh mạch cổ nổi rõ.","Tăng cân nhanh."],a:1},
+{id:"g8-7",q:"Ion nào là cation chính của dịch nội bào?",o:["Natri (Na+)","Kali (K+)","Calci (Ca2+)","Hydro (H+)"],a:1},
+{id:"g8-8",q:"Nhiễm nóng (say nóng) xảy ra khi nào?",o:["Khi cơ thể mất khả năng điều hòa thân nhiệt trong môi trường nóng.","Khi cơ thể bị nhiễm vi khuẩn gây sốt cao.","Khi uống quá nhiều nước lạnh một lúc.","Khi tiếp xúc với nhiệt độ dưới 0 độ C."],a:0},
+{id:"g8-9",q:"Tại sao tiêu chảy cấp nặng lại có thể dẫn đến tình trạng mất nước đẳng trương?",o:["Vì dịch tiêu chảy chỉ chứa nước tinh khiết.","Vì dịch tiêu chảy có nồng độ điện giải tương đương với huyết tương.","Vì thận có khả năng bù trừ bằng cách thải rất nhiều Natri.","Vì bệnh nhân thường uống rất nhiều nước để bù lại."],a:1},
+{id:"g8-10",q:"Trong tình trạng nhiễm nóng, tại sao việc đổ mồ hôi lại trở nên kém hiệu quả ở môi trường có độ ẩm cao?",o:["Vì mồ hôi không thể được bài tiết ra khỏi da.","Vì mồ hôi không thể bay hơi để lấy đi nhiệt lượng của cơ thể.","Vì mồ hôi trong môi trường ẩm có chứa nhiều muối hơn.","Vì độ ẩm cao làm tăng sản xuất nhiệt của cơ thể."],a:1},
+{id:"g8-11",q:"Hệ thống Renin-Angiotensin-Aldosterone (RAAS) được hoạt hóa để đáp ứng với tình trạng nào?",o:["Tăng huyết áp và tăng thể tích máu.","Giảm tưới máu thận và giảm nồng độ Na+ máu.","Nồng độ K+ máu thấp.","Thừa nước và phù toàn thân."],a:1},
+{id:"g8-12",q:"Mất nước ưu trương (tăng Na+ máu) sẽ kích thích cơ chế bù trừ nào mạnh mẽ nhất?",o:["Kích thích cảm giác khát và tăng tiết ADH.","Ức chế cảm giác khát và giảm tiết ADH.","Tăng tiết Aldosterone để thải Kali.","Giảm nhịp tim và nhịp thở."],a:0},
+{id:"g8-13",q:"Tại sao bệnh nhân suy thận mạn thường có biểu hiện giữ nước, phù và tăng huyết áp?",o:["Vì thận tăng sản xuất Aldosterone.","Vì thận giảm khả năng bài tiết Natri và nước.","Vì bệnh nhân thường uống quá nhiều nước.","Vì thận tăng tái hấp thu protein."],a:1},
+{id:"g8-14",q:"Sự khác biệt chính giữa mất nước do tiêu chảy và mất nước do đổ mồ hôi nhiều là gì?",o:["Tiêu chảy luôn gây mất nước ưu trương, còn đổ mồ hôi luôn gây mất nước đẳng trương.","Tiêu chảy thường gây mất nước đẳng trương hoặc nhược trương, còn đổ mồ hôi gây mất nước ưu trương.","Chỉ có tiêu chảy mới gây mất Kali máu.","Chỉ có đổ mồ hôi mới gây mất nước."],a:1},
+{id:"g8-15",q:"Một người lính làm việc dưới trời nắng gắt trong nhiều giờ và chỉ uống nước lọc để bù dịch. Anh ta có nguy cơ bị rối loạn điện giải nào?",o:["Tăng Natri máu do mất nước.","Hạ Natri máu do pha loãng.","Tăng Kali máu do phá hủy cơ.","Hạ Calci máu do giảm hấp thu."],a:1},
+{id:"g8-16",q:"Bệnh nhân bị đái tháo nhạt (do thiếu ADH) sẽ có đặc điểm nước tiểu như thế nào?",o:["Lượng nước tiểu ít, đậm đặc.","Lượng nước tiểu rất nhiều, loãng (tỷ trọng thấp).","Nước tiểu có chứa nhiều glucose.","Nước tiểu có chứa nhiều protein."],a:1},
+{id:"g8-17",q:"Tại sao trong điều trị sốc giảm thể tích do tiêu chảy cấp, việc truyền dịch tĩnh mạch lại là biện pháp can thiệp hàng đầu?",o:["Để cung cấp năng lượng cho bệnh nhân.","Để nhanh chóng phục hồi thể tích tuần hoàn và nâng huyết áp.","Để làm giảm nồng độ Kali trong máu.","Để điều trị tình trạng nhiễm toan chuyển hóa."],a:1},
+{id:"g8-18",q:"Một bệnh nhân bị suy tim sung huyết có biểu hiện phù ở hai chân. Cơ chế chính gây phù trong trường hợp này là gì?",o:["Giảm áp suất keo huyết tương.","Tăng áp lực thủy tĩnh trong mao mạch.","Tắc nghẽn hệ thống bạch huyết.","Tăng tính thấm thành mao mạch."],a:1},
+{id:"g8-19",q:"Đánh giá tình trạng của một bệnh nhân bị tiêu chảy nặng, mất nước và có nhịp thở nhanh, sâu (kiểu Kussmaul). Nhịp thở này có khả năng là biểu hiện bù trừ cho rối loạn nào?",o:["Nhiễm kiềm chuyển hóa.","Nhiễm toan hô hấp.","Nhiễm toan chuyển hóa.","Nhiễm kiềm hô hấp."],a:2},
+{id:"g8-20",q:"Một bệnh nhân cao tuổi dùng thuốc lợi tiểu để điều trị tăng huyết áp bị ngã và lú lẫn. Xét nghiệm cho thấy Na+ máu 120 mEq/L (bình thường 135-145). Tình trạng này cần được điều chỉnh như thế nào là an toàn nhất?",o:["Truyền nhanh dung dịch NaCl 3% (ưu trương) để đưa Na+ về bình thường ngay lập tức.","Cho bệnh nhân uống thật nhiều nước lọc.","Điều chỉnh Na+ máu một cách từ từ bằng dung dịch NaCl 0.9% hoặc hạn chế dịch, tránh điều chỉnh quá nhanh.","Không cần can thiệp gì, cơ thể sẽ tự điều chỉnh."],a:2}
+],
+// G9: Chủ đề 9: Rối loạn thăng bằng acid - base (20 Câu)
+[
+{id:"g9-1",q:"Giá trị pH bình thường của máu động mạch là khoảng bao nhiêu?",o:["7.0 - 7.25","7.25 - 7.35","7.35 - 7.45","7.45 - 7.55"],a:2},
+{id:"g9-2",q:"Hệ đệm nào là quan trọng nhất trong dịch ngoại bào?",o:["Hệ đệm phosphat","Hệ đệm proteinat","Hệ đệm bicarbonat/acid carbonic (HCO3-/H2CO3)","Hệ đệm hemoglobin"],a:2},
+{id:"g9-3",q:"Tình trạng pH máu giảm xuống dưới 7.35 được gọi là gì?",o:["Nhiễm toan (Acidosis)","Nhiễm kiềm (Alkalosis)","Tăng oxy máu","Giảm clo máu"],a:0},
+{id:"g9-4",q:"Cơ quan nào có vai trò điều hòa nồng độ CO2 trong máu?",o:["Gan","Phổi","Tụy","Lách"],a:1},
+{id:"g9-5",q:"Nhiễm toan hô hấp xảy ra khi có sự kiện nào?",o:["Tăng thải trừ CO2 qua phổi.","Ứ đọng CO2 trong máu do giảm thông khí.","Mất một lượng lớn acid qua thận.","Tích tụ acid lactic trong cơ bắp."],a:1},
+{id:"g9-6",q:"Nhiễm kiềm chuyển hóa có đặc điểm là gì?",o:["Giảm pCO2 và giảm HCO3-","Tăng pCO2 và tăng HCO3-","Giảm pCO2 và tăng HCO3-","Tăng HCO3- hoặc mất H+"],a:3},
+{id:"g9-7",q:"Cơ quan nào có khả năng bù trừ cho các rối loạn acid-base mạn tính một cách hiệu quả nhất?",o:["Phổi","Thận","Gan","Da"],a:1},
+{id:"g9-8",q:"Tăng thông khí (thở nhanh, sâu) thường dẫn đến loại rối loạn nào?",o:["Nhiễm toan hô hấp","Nhiễm kiềm hô hấp","Nhiễm toan chuyển hóa","Nhiễm kiềm chuyển hóa"],a:1},
+{id:"g9-9",q:"Tại sao tiêu chảy nặng lại thường gây ra nhiễm toan chuyển hóa?",o:["Vì dịch tiêu chảy chứa nhiều acid dạ dày.","Vì cơ thể tăng sản xuất acid lactic để bù trừ.","Vì dịch ruột và dịch tụy chứa nhiều Bicarbonat (HCO3-) bị mất đi.","Vì tiêu chảy gây giảm thông khí phế nang."],a:2},
+{id:"g9-10",q:"Trong một cơn hen suyễn nặng, co thắt phế quản gây cản trở thông khí. Bệnh nhân có nguy cơ bị rối loạn acid-base nào?",o:["Nhiễm toan hô hấp","Nhiễm kiềm hô hấp","Nhiễm toan chuyển hóa","Nhiễm kiềm chuyển hóa"],a:0},
+{id:"g9-11",q:"Một người leo lên vùng núi rất cao (bệnh lên cao) và bắt đầu thở nhanh hơn do thiếu oxy. Tình trạng thở nhanh này sẽ gây ra rối loạn gì?",o:["Nhiễm toan hô hấp cấp","Nhiễm kiềm hô hấp cấp","Nhiễm toan chuyển hóa cấp","Nhiễm kiềm chuyển hóa cấp"],a:1},
+{id:"g9-12",q:"\"Khoảng trống anion\" (Anion Gap) được sử dụng để giúp xác định nguyên nhân của loại rối loạn nào?",o:["Nhiễm kiềm hô hấp","Nhiễm toan hô hấp","Nhiễm toan chuyển hóa","Nhiễm kiềm chuyển hóa"],a:2},
+{id:"g9-13",q:"Cơ chế bù trừ của thận đối với tình trạng nhiễm toan hô hấp mạn tính là gì?",o:["Giảm bài tiết H+ và giảm tái hấp thu HCO3-.","Tăng bài tiết H+ và tăng tái hấp thu/tái tạo HCO3-.","Tăng thải trừ CO2 qua nước tiểu.","Không có khả năng bù trừ."],a:1},
+{id:"g9-14",q:"Nôn ói nhiều và kéo dài (mất dịch vị có chứa HCl) sẽ dẫn đến rối loạn nào sau đây?",o:["Nhiễm toan chuyển hóa do mất base.","Nhiễm kiềm chuyển hóa do mất acid.","Nhiễm toan hô hấp do ức chế trung tâm hô hấp.","Nhiễm kiềm hô hấp do kích thích trung tâm hô hấp."],a:1},
+{id:"g9-15",q:"Khí máu động mạch của một bệnh nhân tiểu đường cho thấy: pH 7.25, pCO2 28 mmHg (thấp), HCO3- 12 mEq/L (thấp). Đây là tình trạng gì?",o:["Nhiễm toan hô hấp còn bù.","Nhiễm kiềm chuyển hóa mất bù.","Nhiễm toan chuyển hóa có bù trừ của hệ hô hấp.","Nhiễm kiềm hô hấp cấp."],a:2},
+{id:"g9-16",q:"Một bệnh nhân bị bệnh phổi tắc nghẽn mạn tính (COPD) nặng có kết quả khí máu: pH 7.36, pCO2 60 mmHg (cao), HCO3- 38 mEq/L (cao). Chẩn đoán phù hợp nhất là gì?",o:["Nhiễm toan hô hấp cấp.","Nhiễm toan hô hấp mạn, bù trừ hoàn toàn.","Nhiễm kiềm chuyển hóa.","Rối loạn hỗn hợp."],a:1},
+{id:"g9-17",q:"Sau khi bị hoảng loạn, một người thở rất nhanh và sâu (tăng thông khí) và cảm thấy chóng mặt, tê bì quanh miệng và đầu ngón tay. Các triệu chứng này có khả năng là do rối loạn nào gây ra?",o:["Hạ oxy máu cấp.","Tăng CO2 máu cấp.","Nhiễm kiềm hô hấp và hạ Calci máu ion hóa.","Nhiễm toan lactic."],a:2},
+{id:"g9-18",q:"Một bệnh nhân ngộ độc Aspirin (acid acetylsalicylic) liều cao. Rối loạn acid-base hỗn hợp nào thường gặp nhất ở người lớn trong trường hợp này?",o:["Nhiễm toan hô hấp và nhiễm kiềm chuyển hóa.","Nhiễm kiềm hô hấp và nhiễm toan chuyển hóa.","Chỉ có nhiễm toan chuyển hóa.","Chỉ có nhiễm kiềm hô hấp."],a:1},
+{id:"g9-19",q:"Đánh giá vai trò của phổi và thận trong việc điều chỉnh thăng bằng acid-base. Nhận định nào sau đây là chính xác nhất?",o:["Phổi có thể thải acid vô cơ, trong khi thận có thể thải acid bay hơi.","Phổi điều chỉnh nhanh bằng cách thay đổi CO2, thận điều chỉnh chậm nhưng mạnh hơn bằng cách thay đổi HCO3-.","Cả hai cơ quan đều có tốc độ và khả năng bù trừ tương đương nhau trong mọi tình huống.","Thận là cơ quan duy nhất có khả năng tạo ra acid mới cho cơ thể."],a:1},
+{id:"g9-20",q:"Một bệnh nhân suy thận giai đoạn cuối bị bỏ một cữ chạy thận nhân tạo. Anh ta nhập viện trong tình trạng lơ mơ, thở nhanh sâu. Khí máu động mạch nào sau đây phù hợp nhất với bệnh cảnh này?",o:["pH: 7.50, pCO2: 50, HCO3-: 40","pH: 7.55, pCO2: 25, HCO3-: 24","pH: 7.20, pCO2: 25, HCO3-: 10","pH: 7.20, pCO2: 70, HCO3-: 26"],a:2}
+],
+// G10: Chủ đề 10: Sinh lí bệnh viêm (20 Câu)
+[
+{id:"g10-1",q:"Hai mục đích chính của phản ứng viêm là gì?",o:["Gây đau và làm tăng nhiệt độ tại chỗ.","Tiêu diệt tác nhân gây bệnh và dọn dẹp mô tổn thương để bắt đầu sửa chữa.","Gây co mạch và làm giảm lưu lượng máu đến vùng bị tổn thương.","Tạo ra sẹo và làm mất chức năng của mô."],a:1},
+{id:"g10-2",q:"Tế bào nào được coi là \"nhân vật chính\" trong giai đoạn đầu của viêm cấp tính, đặc biệt là do vi khuẩn?",o:["Tế bào lympho T","Đại thực bào","Bạch cầu trung tính (Neutrophil)","Tế bào mast"],a:2},
+{id:"g10-3",q:"Bốn dấu hiệu kinh điển của viêm (sưng, nóng, đỏ, đau) được mô tả lần đầu bởi ai?",o:["Hippocrates","Galen","Celsus","Virchow"],a:2},
+{id:"g10-4",q:"Chất trung gian hóa học nào được giải phóng từ tế bào mast và gây giãn mạch, tăng tính thấm thành mạch ngay lập tức trong giai đoạn đầu của viêm?",o:["Histamine","Interleukin-1","Bradykinin","Prostaglandin"],a:0},
+{id:"g10-5",q:"Dịch thoát ra khỏi lòng mạch vào mô kẽ trong quá trình viêm, giàu protein và tế bào, được gọi là gì?",o:["Dịch thấm (Transudate)","Dịch rỉ viêm (Exudate)","Dịch bạch huyết","Huyết tương"],a:1},
+{id:"g10-6",q:"Quá trình các bạch cầu di chuyển từ lòng mạch xuyên qua lớp tế bào nội mô để vào mô kẽ được gọi là gì?",o:["Hóa ứng động","Thực bào","Xuyên mạch (Diapedesis)","Opsonin hóa"],a:2},
+{id:"g10-7",q:"Sự hình thành ổ mủ (áp xe) là đặc trưng của loại viêm nào?",o:["Viêm thanh dịch","Viêm tơ huyết","Viêm mủ (Suppurative inflammation)","Viêm loét"],a:2},
+{id:"g10-8",q:"Các phân tử cytokine chính có vai trò tiền viêm (pro-inflammatory) là gì?",o:["IL-10 và TGF-β","IL-1, IL-6 và TNF-α","Erythropoietin","Histamine và Serotonin"],a:1},
+{id:"g10-9",q:"Hiện tượng \"nóng\" và \"đỏ\" tại ổ viêm được giải thích chủ yếu bởi cơ chế nào?",o:["Sự co mạch tại chỗ.","Sự tích tụ của các tế bào bạch cầu.","Sự giãn các tiểu động mạch và tăng lưu lượng máu đến vùng viêm.","Sự tăng chuyển hóa của vi khuẩn."],a:2},
+{id:"g10-10",q:"Chức năng chính của dịch rỉ viêm là gì?",o:["Chỉ để gây sưng và chèn ép các đầu mút thần kinh.","Mang kháng thể, yếu tố đông máu đến ổ viêm và làm loãng độc tố.","Làm giảm nhiệt độ tại vùng bị tổn thương.","Ngăn cản các tế bào bạch cầu đến ổ viêm."],a:1},
+{id:"g10-11",q:"\"Cơn bão cytokine\" (cytokine storm) là một tình trạng nguy hiểm vì sao?",o:["Vì nó là một đáp ứng miễn dịch bị ức chế quá mức.","Vì nó gây ra một phản ứng viêm toàn thân không thể kiểm soát, dẫn đến tổn thương đa cơ quan.","Vì nó chỉ xảy ra ở những người có hệ miễn dịch suy giảm.","Vì nó làm cho quá trình lành sẹo diễn ra quá nhanh."],a:1},
+{id:"g10-12",q:"Quá trình lành sẹo bằng cách thay thế mô bị phá hủy bằng mô liên kết (mô xơ) được gọi là gì?",o:["Tái tạo (Regeneration)","Sửa chữa (Repair) hay Xơ hóa (Fibrosis)","Tăng sản (Hyperplasia)","Phì đại (Hypertrophy)"],a:1},
+{id:"g10-13",q:"Hai tình huống lớn có thể khởi phát phản ứng viêm là gì?",o:["Chỉ khi có mặt của vi khuẩn và virus.","Chỉ khi có chấn thương vật lý và bỏng.","Nhiễm trùng và hoại tử mô (tổn thương vô khuẩn).","Chỉ do các phản ứng dị ứng và bệnh tự miễn."],a:2},
+{id:"g10-14",q:"Vai trò của các cytokine kháng viêm như IL-10 và TGF-β là gì?",o:["Làm tăng cường phản ứng viêm để tiêu diệt mầm bệnh hiệu quả hơn.","Khuếch đại các tín hiệu đau và gây sốt.","Ức chế và kìm hãm phản ứng viêm, ngăn không cho nó trở nên quá mức và gây hại.","Chỉ có vai trò trong việc hình thành cục máu đông."],a:2},
+{id:"g10-15",q:"Một người bị bỏng nắng nặng, da đỏ, sưng và đau rát. Loại thuốc nào sau đây có thể giúp giảm các triệu chứng này bằng cách ức chế sản xuất Prostaglandin?",o:["Thuốc kháng histamine (ví dụ: Loratadine)","Thuốc kháng sinh (ví dụ: Amoxicillin)","Thuốc kháng viêm không steroid (NSAID) (ví dụ: Ibuprofen)","Thuốc chống đông máu (ví dụ: Warfarin)"],a:2},
+{id:"g10-16",q:"Trong nhồi máu cơ tim, mô tim bị hoại tử do thiếu oxy. Phản ứng viêm xảy ra sau đó có vai trò gì?",o:["Làm cho các tế bào cơ tim đã chết sống lại.","Huy động bạch cầu đến để dọn dẹp các tế bào cơ tim đã chết.","Gây co thắt các động mạch vành làm tình trạng thiếu máu nặng hơn.","Ngăn chặn hoàn toàn sự hình thành sẹo tại vùng nhồi máu."],a:1},
+{id:"g10-17",q:"Một vết thương nhỏ ở da bị nhiễm tụ cầu vàng (Staphylococcus aureus). Cơ thể sẽ có xu hướng hình thành phản ứng viêm nào để khu trú ổ nhiễm trùng?",o:["Viêm thanh dịch lan tỏa","Hình thành một ổ áp xe (ổ mủ)","Viêm hạt mạn tính","Loét sâu xuống lớp cơ"],a:1},
+{id:"g10-18",q:"Bệnh lao là một ví dụ kinh điển của loại phản ứng viêm nào, trong đó các đại thực bào tập hợp lại thành một cấu trúc đặc trưng để cố gắng kiểm soát vi khuẩn?",o:["Viêm mủ cấp tính","Viêm thanh dịch","Viêm hạt (Granulomatous inflammation)","Viêm loét"],a:2},
+{id:"g10-19",q:"Đánh giá hai hoạt động chính của viêm: thay đổi về mạch máu và các sự kiện ở cấp độ tế bào. Mối liên hệ giữa chúng là gì?",o:["Chúng là hai quá trình độc lập và không liên quan đến nhau.","Sự thay đổi mạch máu chỉ xảy ra sau khi các sự kiện tế bào đã kết thúc.","Sự thay đổi mạch máu (giãn mạch, tăng tính thấm) là điều kiện tiên quyết để các tế bào viêm có thể đến được ổ tổn thương.","Sự kiện tế bào chỉ bao gồm việc thực bào, không liên quan đến việc di chuyển."],a:2},
+{id:"g10-20",q:"Một bệnh nhân bị cúm nặng, sau đó đột ngột suy hô hấp cấp tiến triển (ARDS) và suy đa tạng. Các bác sĩ nghi ngờ bệnh nhân bị \"cơn bão cytokine\". Điều này có nghĩa là gì trong cơ chế bệnh sinh?",o:["Hệ miễn dịch của bệnh nhân đã hoàn toàn bị virus cúm phá hủy.","Phản ứng viêm của chính cơ thể bệnh nhân, thay vì bảo vệ, lại trở nên quá mức và gây tổn thương cho chính các mô lành (đặc biệt là phổi).","Virus cúm đã đột biến thành một dạng có khả năng trực tiếp gây suy đa tạng.","Bệnh nhân bị đồng nhiễm một loại vi khuẩn cực độc khác."],a:1}
+],
+// DL1: Dược lý – Nhóm 1 (Dược động học)
+[
+{id:"dl1-1",q:"Vì sao cần cẩn trọng khi dùng thuốc ngoài da cho trẻ em?",o:["Trẻ dễ ăn nhầm","Da dễ trầy xước","Da thấm thuốc mạnh, dễ gây độc","Trẻ không hợp tác"],a:2},
+{id:"dl1-2",q:"Ứng dụng thay đổi pH nước tiểu trong ngộ độc thuốc nhằm:",o:["Giảm độc tính","Tăng hấp thu","Tăng thải trừ thuốc","Giảm đau"],a:2},
+{id:"dl1-3",q:"Dược động học mô tả tính chất của thuốc là:",o:["Mối liên hệ giữa liều dùng với nồng độ thuốc","Tác dụng của thuôc trên các cơ quan đích","Khả năng gây độc của thuốc với tế bào","Hiệu quả điều trị bệnh của thuốc"],a:0},
+{id:"dl1-4",q:"Dược lực học mô tả tính chất gì của thuốc:",o:["Mối liên hệ giữa liều dùng với nồng độ thuốc","Tác dụng của thuốc trên các cơ quan đích","Khả năng gây độc của thuốc với tế bào","Hiệu quả điều trị bệnh của thuốc"],a:1},
+{id:"dl1-5",q:"Dược dộng học và dược lực học có liên hệ với nhau thông qua yếu tổ nào",o:["Nồng độ thuốc","Liều điều trị","Tác dụng phụ","Đáp ứng lâm sàng"],a:0},
+{id:"dl1-6",q:"Yêu cầu bắt buộc với các thuốc trước khi được phê duyệt để sử dụng trên người là:",o:["Chứng minh về tác dụng và độ an toàn của thuốc","Nghiên cứu để sử dụng trên người","Nghiên cứu độc tính trên động vật","Thể hiện dược các đặc tính dược lý"],a:0},
+{id:"dl1-7",q:"Để đánh giá được việc sử dụng thuốc có đạt hiệu quả hay không cần dựa vào yếu tố nào:",o:["Mối liên hệ giữa liều dùng và nồng độ thuốc trong máu","Đặc tính dược lực học của thuốc","Đặc tính dược động học của thuốc","Việc nghiên cúu và phát triên thuốc mới"],a:0},
+{id:"dl1-8",q:"Khi thuốc vào cơ thể, điều đầu tiên cần xảy ra để có tác dụng là:",o:["Phân phối","Gắn receptor","Thải trừ","Phân giải"],a:1},
+{id:"dl1-9",q:"Thuốc hấp thu qua đường hô hấp có đặc điểm là:",o:["Các thuốc dễ bay hơi","Các thuộc tan nhiều trong dầu","Các thuốc tan nhiều trong nước","Các thuốc có tác dụng gây tê"],a:0},
+{id:"dl1-10",q:"Các thuốc khó hấp thu được qua đường tiêu hóa, khi uông sẽ thải trừ chủ yêu qua đường nào:",o:["Hô hấp","Tiêu hóa","Tiết niệu","Dịch tiết"],a:1},
+{id:"dl1-11",q:"Đường dùng thuốc có thể đánh giá sinh khả dụng tuyệt đối của các thuốc :",o:["Uống","Tiêm tĩnh mạch","Tiêm tĩnh mạch","Tiêm dưới da"],a:1},
+{id:"dl1-12",q:"Sinh khả dụng tuyệt đối của thuốc được biểu thị với giá trị là:",o:["F=0","F = 1","F <1","F >1"],a:1},
+{id:"dl1-13",q:"Phản ứng giúp thuốc thải trừ dễ dàng qua nước tiểu là:",o:["Liên hợp với glutathion","Liên hợp với gôc sulfat","Liên hợp với glucuronic","Liên hợp với acid amin"],a:2},
+{id:"dl1-14",q:"Yếu tố ít ảnh hưởng đến quá trình chuyển hóá thuốc là:",o:["Lứa tuổi","Giới tính","Tình trạng bệnh lý","Tương tác thuốc"],a:1},
+{id:"dl1-15",q:"Đơn vị hệ số thanh thải (CI) của thuốc được biểu thị là:",o:["ML/phút","Mg.h.L-1","Mg/phút/kg","L/kg"],a:0},
+{id:"dl1-16",q:"Màng mao mạch não khó thấm thuốc vì:",o:["Có enzyme phá hủy thuốc","Đường kính mao mạch nhỏ","Có nhiều kênh ion","Tốc độ máu cao"],a:1},
+{id:"dl1-17",q:"Dược lý cảnh giác có vai trò gì?",o:["Nghiên cứu cách dùng thuốc","Thu thập và phân tích phản ứng bất lợi của thuốc","Dự báo bệnh","Xác định nguyên nhân bệnh"],a:1},
+{id:"dl1-18",q:"Thuốc có tỷ lệ liên kêt với protein trong huyêt tương cao có đặc điểm là :",o:["Tồn tại lâu trong cơ thể và có tác dụng kéo dài","Tồn tại ít trong cơ thể và tác dụng ngắn","Không ảnh hưởng đền thời gian tác dụng của thuốc","Tồn tại mãi mãi trong cơ thể"],a:0},
+{id:"dl1-19",q:"Dùng thuốc gây mê thiopental cho người béo phì có sự khác biệt với người bình thường cùng cân nặng là :",o:["Người béo phì cần lượng thuốc mê ít hơn","Người béo phì cần lượng thuốc mê ban đầu nhiều hơn","Quá trình hồi phục sau khi gây mê ở người béo phì nhanh hơn","Không có sự khác biệt giữa 2 đối tượng này"],a:1},
+{id:"dl1-20",q:"Thuốc có pKa = 4, muốn hấp thu tốt thì pH môi trường nên:",o:["Bằng 7","Bằng 6","Nhỏ hơn 4","Lớn hơn 8"],a:2}
+],
+// DL2: Dược lý – Nhóm 2 (Dược lực học)
+[
+{id:"dl2-21",q:"Mục đích của quá trình chuyển hóá thuốc là:",o:["Thuốc ít tan trong lipid hơn ban đầu","Thuốc ít tan trong nước hơn ban đầu","Thuốc dễ phân bố vào các mô hơn","Thuốc mất tác dụng dược lý"],a:0},
+{id:"dl2-22",q:"Loại phản ứng chuyển hóá thuốc giai đoạn II là:",o:["Thủy phân ester","Khử các hợp chất nitơ thành amin bậc 1","Liên hợp với acid glucoronic","Oxy hoá amin bậc 1"],a:2},
+{id:"dl2-23",q:"Quá trình chuyển hoa thuốc có đặc điểm:",o:["Tất cả các thuốc đều phải trải qua giai đoạn I và II của quá trình chuyển hoa","Mỗi thuốc sau quá trình chuyển hoa sẽ tạo 1 chất chuyển hóa duy nhất","Các enzym chuyển hóa thuốc chỉ có ở gan và giảm đi ở người suy gan","Các chât chuyên hóa giai đoạn 1 đều tan nhiều trong lipid hơn giai đoạn II"],a:3},
+{id:"dl2-24",q:"Thuốc có hệ số thanh thải (CI) lớn có nghĩa là:",o:["Thuốc được hấp thu tốt","Thuốc có khả năng khuếch tán tốt vào các mô","Thuốc bị thải trừ nhanh ra khỏi cơ thể","Thuốc bị thải trừ nhanh ra khỏi cơ thể"],a:2},
+{id:"dl2-25",q:"Đồ tính được khoảng cách giữa các lần đưa thuốc, người ta dựa vào:",o:["Độ thanh thải (Cl)","Thời gian bán thải (t1/2)","Diện tích dưới đường cong (AUC)","Sinh khả dụng của thuốc (F)"],a:1},
+{id:"dl2-26",q:"Trị số Cl của 1 thuốc A là 45mL.ph-1, điều này có nghĩa là:",o:["Cứ sau 45 phút thì thận bài xuât hêt thuốc A ra ngoài cơ thể","Cứ sau 45 phút thì thận lọc sạch hết thuốc A","Cứ sau 1 phút có 45 mL huyêt tương được thận lọc sạch thuốc A","Cứ sau 1 phút có 45 mL thuốc A được lọc qua thận"],a:2},
+{id:"dl2-27",q:"Đặc điểm của vận chuyển thuốc qua màng theo hình thức khuếch tán thụ động và khuếch tán thuận lợi là",o:["Khuếch tán theo sự chênh lệch nồng độ","Các thuốc có trọng lượng phân tử thấp","Đòi hỏi sự tham gia của chất vận chuyển","Đều cần phải sử dụng năng lượng"],a:0},
+{id:"dl2-28",q:"Vì sao nitroglycerin thường được dùng dưới dạng miếng dán?",o:["Không hấp thu khi uống","Bị phá huỷ nhanh khi uống","Giúp duy trì nồng độ máu ổn định","Giá thành rẻ"],a:2},
+{id:"dl2-29",q:"Thuốc A dùng đường uống, FA = 50% có nghĩa là:",o:["Có 50% lượng thuốc A được chuyển hóa thành dạng có hoạt tính","Có 50% lượng thuốc A được hấp thu vào máu ở dạng còn hoạt tính","Có 50% lượng thuốc A được thảu trừ ra ngoài ở dạng còn hoạt tính","Thuốc này gần như không hấp thu được vào máu"],a:1},
+{id:"dl2-30",q:"Thuốc sau khi hấp thu vào máu có đặc điểm là :",o:["Thuốc ở trong máu tồn tại chủ yếu ở dạng tự do","Chỉ có các dạng thuốc gắn với protein huyết tương mới vào được mô","Quá trình phân bố thuốc phụ thuộc vào liên kết thuốc - protein huyết tương","Liên kết thuốc - protein là liên kết không thuận nghịch"],a:2},
+{id:"dl2-31",q:"A là thuốc cảm ứng enzym gan, B là thuốc chuyển hóa mạnh qua gan. Khi cho bệnh nhân dùng đống thời 2 thuốc, điều gì sẽ xảy ra:",o:["Mất tác dụng của A","Tăng tác dụng của A","Mất tác dụng của B","Tăng tác dụng của B"],a:2},
+{id:"dl2-32",q:"C là thuốc ức chế enzym gan, D là thuốc chuyển hóa mạnh qua gan. Khi cho bệnh nhân dùng đồng thời 2 thuốc, điều gi sẽ xảy ra:",o:["Mất tác dụng của C","Tăng tác dụng của C","Mất tác dụng của D","Tăng tác dụng của D"],a:3},
+{id:"dl2-33",q:"Cách hiểu đúng về quá trình thải trừ thuốc là:",o:["Hầu hết các thuốc đều thải trừ qua đường tiêu hóa","Những thuốc dùng đường uống không hấp thu qua tiêu hóá đều thải trừ qua phân","Các thuốc có chụ kỳ gan - ruột có thời gian tác dụng ngắn","Sau khi bị chuyển hóa ở gan các thuốc sẽ bài tiết qua mật và thải trừ qua phân"],a:1},
+{id:"dl2-34",q:"Bản chất của quá trình hấp thu thuốc là:",o:["Việc vận chuyển thuốc tới các tế bào, mô, từ đó cho tác dụng điều trị","Thuốc được hòa tan trong nước để qua được một hoặc nhiều lớp màng tế bào","Vận chuyển phân tử thuốc từ nơi đưa thuốc qua màng tế bào vào máu","Phân tử thuốc theo các ống dẫn nước nước vượt qua màng tế bào"],a:2},
+{id:"dl2-35",q:"Quá trình chuyển hóa thuốc có tính chất là:",o:["Chủ yếu xảy ra ở gan vì ở đó chứa hầu hết các enzym chuyển hóa thuốc","Diễn ra sau khi thuốc được phân bố tới các mô, làm thuốc bị mất hoạt tính","Phần lớn các thuốc bị thay đổi cấu trúc, làm mất hoạt tính và giảm độc tính","Làm thuốc bị oxy hóa - khử và thủỷ phân thành chất dễ đào thải và ít độc hơn"],a:2},
+{id:"dl2-36",q:"Đặc điểm của quá trình thải trừ thuốc qua thận là:",o:["Sau khi hấp thu vào máu, thuốc được phân bố tới thận để thải trừ khỏi cơ thể","Diễn ra theo cơ chế lọc qua cầu thận, tái hấp thu ở ống thận và bài tiết qua ống thận","Các thuốc đều tan trong nước dù đã bị chuyển hóa hoặc không bị chuyển hóa","Tốc độ lọc thuốc ở cầu thận có thể giảm khi thuốc liên kết mạnh với protein huyết tương"],a:1},
+{id:"dl2-37",q:"Các protein phân tử lượng lớn có chứa một vùng nhận biết một cách đặc hiệu chỉ một chât gắn được gọi là:",o:["Chất chủ vận","Thụ thể","Chất đối kháng","Chất trung gian hóa học"],a:1},
+{id:"dl2-38",q:"Có mấy loại thụ thể chính gắn với phân tử thuốc trong cơ thể:",o:["1","2","3","4"],a:3},
+{id:"dl2-39",q:"Hai chất chủ vận khác nhau tương tác trên hai loại thụ thể khác nhau gây nên tác dụng đối lập nhau được gọi là:",o:["Đối kháng cạnh tranh","Đối kháng không cạnh tranh","Đối kháng chức năng","Đối kháng hóa học"],a:2},
+{id:"dl2-40",q:"Vì sao thuốc hấp thu tốt qua ruột non hơn dạ dày?",o:["Diện tích nhỏ hơn","Ít enzyme hơn","Tuần hoàn máu kém hơn","Diện tích hấp thu lớn, pH phù hợp"],a:3}
+],
+// DL3: Dược lý – Nhóm 3 (Ứng dụng)
+[
+{id:"dl3-41",q:"Cách tác dụng của penicilin G trên tế bào vi khuẩn Gr (+) thuộc phân loại nào dưới đây:",o:["Tác dụng gián tiếp","Tác dụng tại chỗ","Tác dụng đặc hiệu","Tác dụng chính"],a:2},
+{id:"dl3-42",q:"Cách tác dụng của gentamicin trên tế bào vi khuẩn Gr (-) thuộc phân loại nào dưới đây",o:["Tác dụng gián tiếp","Tác dụng tại chỗ","Tác dụng đặc hiệu","Tác dụng chính"],a:2},
+{id:"dl3-43",q:"Sự khác biệt giữa khuếch tán thụ động và vận chuyển tích cực là gì?",o:["Cả hai cần năng lượng","Vận chuyển tích cực có tính đặc hiệu, cần năng lượng","Khuếch tán thụ động cần chất vận chuyển","Không có khác biệt"],a:1},
+{id:"dl3-44",q:"Bệnh nhân bị ngộ độc phenobarbital (acid yếu), nên làm gì để tăng thải trừ thuốc?",o:["Uống thêm nước","Toan hóa nước tiểu","Kiềm hóa nước tiểu","Dùng than hoạt"],a:2},
+{id:"dl3-45",q:"Liều thuốc thông thường dùng cho trẻ em được tính theo:",o:["Mg/kg","Tác dụng không hồi phục","Tuổi","Bệnh"],a:0},
+{id:"dl3-46",q:"Tác động thuốc qua receptor là nội dung nghiên cứu của:",o:["Dược lý áp dụng","Dược động học","Dược lực học","Dược lý cảnh giác"],a:2},
+{id:"dl3-47",q:"Ngậm thuốc dưới lưỡi có lợi thế gì?",o:["Tác dụng chậm","Tránh bị chuyển hóa ở gan","Không bị hấp thu","Tác dụng kéo dài"],a:1},
+{id:"dl3-48",q:"Acetylcholin làm chậm nhịp tim, co đồng từ còn adrenalin làm tăng nhịp tim, giãn đồng từ, hai tác dụng này được gọi là:",o:["Đối kháng cạnh tranh","Đối kháng không cạnh tranh","Đối kháng chức năng","Đối kháng hóa học"],a:2},
+{id:"dl3-49",q:"Phenorbarbital gây cảm ứng enzym, khi sử dụng đồng thời với thuốc tranh thai là thuốc chuyển hóa qua gan, có thể gây hệ quả :",o:["Làm giảm tác dụng thuốc tránh thai","Làm tăng tác dụng thuốc tránh thai","Làm giảm tác dụng phenorbarbital","Làm tăng tác dụng phenorbarbital"],a:0},
+{id:"dl3-50",q:"Thiazid làm kiềm hóa nước tiểu nên làm tăng đào thải các chất có bản chất acid như barbiturat, aspirin, tương tác này xảy ra do:",o:["Thay đổi pH tại nơi hấp thu","Tương tác xảy ra trong quá trình phân bố","Tương tác xảy ra trong quá trình thải trừ","Tương tác xảy ra trong quá trình chuyển hóa thuốc"],a:2},
+{id:"dl3-51",q:"Tại sao việc thay đổi pH nước tiểu lại có thể điều trị ngộ độc thuốc?",o:["Làm giảm độc tính","Làm tăng hấp thu","Làm tăng tỷ lệ ion hoá để tăng thải trừ","Làm thuốc kết tủa"],a:2},
+{id:"dl3-52",q:"Dược lý học chia làm hai phần chính nhằm mục đích:",o:["Phân biệt dược liệu và thuốc","Phân tích cấu trúc hóa học","Nghiên cứu lý thuyết và ứng dụng trong điều trị","Giảm tác dụng phụ"],a:2},
+{id:"dl3-53",q:"Vitamin c làm acid hóa môi trường dạ dày nên phá hủy thuốc cephalexin, tượng tác này xảy ra trong quá trình:",o:["Phân bố","Chuyển hóa","Thải trừ","Hấp thu"],a:3},
+{id:"dl3-54",q:"Tại sao vận chuyển tích cực có thể bị ức chế?",o:["Do không đủ ATP","Do tăng pH","Do không có receptor","Do tan quá nhanh"],a:0},
+{id:"dl3-55",q:"Thuốc không tan trong lipid, chỉ tan trong nước, muốn hấp thu phải có điều kiện gì?",o:["Bị ion hoá","Có trọng lượng phân tử cao","Qua lọc ở nơi có màng dẫn nước phù hợp","Tiêm tĩnh mạch"],a:2},
+{id:"dl3-56",q:"Một thuốc bị ion hoá mạnh trong môi trường hấp thu sẽ có hậu quả gì?",o:["Hấp thu nhanh","Không bị chuyển hoá","Hấp thu kém","Tác dụng mạnh"],a:2},
+{id:"dl3-57",q:"Tương tác thuốc có thể được hiểu là:",o:["Sự thay đổi tác dụng của thuốc xuất hiện khi dùng đồng thời hai hay nhiều thuốc","Một thuốc được dùng trước có thể làm tăng hoặc giảm tác dụng của thuôc dùng kèm","Một thuốc có thể gây độc hoặc làm mất hiệu lực của một thuốc khác khi dùng phối hợp","Quá trình gây cảm úng hoặc ức chế enzym chuyển hóa thuốc khi dùng thuốc"],a:0},
+{id:"dl3-58",q:"Phân loại theo tần suất thì ADR thuộc loại thường gặp khi xảy ra với tần suất :",o:["ADR> 10","ADR > 100","ADR > 1.000","ADR > 10.000"],a:1},
+{id:"dl3-59",q:"Thiết kế một phác đồ dùng thuốc giúp bệnh nhân hen hấp thu adrenalin nhanh:",o:["Uống viên nén","Ngậm dưới lưỡi hoặc xịt mũi","Dán ngoài da","Tiêm bắp"],a:1},
+{id:"dl3-60",q:"Mức độ ADR nào phải ngừng thuốc và có biện pháp chống độc dặc hiệu",o:["Nhẹ","Trung bình","Nghiêm trọng","Chết người"],a:2}
+],
+];
+
+const SL_IDX=[0,1,2,3,4,5,6];
+const SLB_IDX=[7,8,9];
+const DL_IDX=[10,11,12];
+const EXAM_NAMES=["Đặc tính cơ thể sống","Khái niệm bệnh","Các dịch cơ thể","Vận chuyển qua màng","Điện thế màng & HĐ","Thân nhiệt & Sốt","Chuyển hóa năng lượng","Nước & Điện giải","Acid-Base","SLB Viêm","Dược lý – Dược động học","Dược lý – Dược lực học","Dược lý – Ứng dụng","Tổng hợp tất cả","📝 Đề thi thử","💙 Tổng hợp Sinh Lý","💜 Tổng hợp Sinh Lý Bệnh","🩷 Tổng hợp Dược Lý"];
+const TAG_CLASS=["t-sl","t-sl","t-sl","t-sl","t-sl","t-sl","t-sl","t-slb","t-slb","t-slb","t-dl","t-dl","t-dl","t-sl","t-thi","t-sl","t-slb","t-dl"];
+const L=['A','B','C','D'],OC=['oA','oB','oC','oD'];
+let activeExam=-1,activeQs=[],cur=0,score=0,streak=0,selected=null,confirmed=false,answers=[],startTime=null,currentFilter='sl';
+
+(()=>{const p=document.getElementById('pts');const cols=['#38bdf8','#a5b4fc','#f0abfc','#34d399','#fbbf24'];for(let i=0;i<18;i++){const el=document.createElement('div');el.className='particle';const s=Math.random()*6+3;el.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${cols[i%5]};animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s;`;p.appendChild(el);}})();
+
+const AC=window.AudioContext||window.webkitAudioContext;let ac;
+function gAC(){if(!ac)ac=new AC();return ac;}
+function playCorrect(){try{const c=gAC();[523,659,784,1047].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=f;o.type='sine';const t=c.currentTime+i*.1;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.25);});}catch(e){}}
+function playWrong(){try{const c=gAC();[220,196].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=f;o.type='sawtooth';const t=c.currentTime+i*.15;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3);});}catch(e){}}
+function playWow(){try{const c=gAC();[261,330,392,523,659,784,1047,1319].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=f;o.type='sine';const t=c.currentTime+i*.06;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.4);});}catch(e){}}
+function playClick(){try{const c=gAC(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=800;o.type='sine';g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.06);o.start();o.stop(c.currentTime+.06);}catch(e){}}
+function confetti(n=30){const cols=['#0284c7','#6366f1','#a78bfa','#34d399','#fbbf24'];for(let i=0;i<n;i++){const el=document.createElement('div');el.className='conf';const s=6+Math.random()*8;el.style.cssText=`width:${s}px;height:${s*1.8}px;left:${10+Math.random()*80}%;background:${cols[i%cols.length]};animation-delay:${Math.random()*.6}s;animation-duration:${1+Math.random()*.8}s;border-radius:${Math.random()>.5?'50%':'3px'}`;document.body.appendChild(el);setTimeout(()=>el.remove(),2200);}}
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function filterSub(type){
+  currentFilter=type; activeExam=-1;
+  document.getElementById('btnStart').disabled=true;
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('.stab.'+type+(type==='all'?'-tab':'')).classList.add('active');
+  document.querySelectorAll('.exam-btn').forEach(b=>{b.classList.remove('show','active');});
+  const extra=document.getElementById('extraWrap');
+  const labels={sl:'Sinh Lý (Chủ đề 1-7)',slb:'Sinh Lý Bệnh (Chủ đề 8-10)',dl:'Dược Lý (Nhóm 1-3)',all:'Tổng hợp hoặc Đề thi thử'};
+  document.getElementById('examLabel').textContent='Chọn: '+labels[type];
+  extra.classList.add('show');
+  if(type==='sl'){
+    SL_IDX.forEach(i=>document.getElementById('eb'+i).classList.add('show'));
+    document.getElementById('eb15').style.display='block';
+    document.getElementById('eb16').style.display='none';
+    document.getElementById('eb17').style.display='none';
+  } else if(type==='slb'){
+    SLB_IDX.forEach(i=>document.getElementById('eb'+i).classList.add('show'));
+    document.getElementById('eb15').style.display='none';
+    document.getElementById('eb16').style.display='block';
+    document.getElementById('eb17').style.display='none';
+  } else if(type==='dl'){
+    DL_IDX.forEach(i=>document.getElementById('eb'+i).classList.add('show'));
+    document.getElementById('eb15').style.display='none';
+    document.getElementById('eb16').style.display='none';
+    document.getElementById('eb17').style.display='block';
+  } else {
+    document.getElementById('eb15').style.display='none';
+    document.getElementById('eb16').style.display='none';
+    document.getElementById('eb17').style.display='none';
+  }
+}
+
+function sel(idx){
+  activeExam=idx;
+  document.querySelectorAll('.exam-btn,.exam-all-btn,.exam-thi-btn,.exam-mon-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('eb'+idx).classList.add('active');
+  document.getElementById('btnStart').disabled=false;
+}
+
+function startQuiz(){
+  if(activeExam<0)return;
+  if(activeExam===14){
+    // Đề thi thử: ~13-14 câu mỗi môn, tổng 40
+    const sl=shuffle(EXAMS.slice(0,7).flat()).slice(0,14);
+    const slb=shuffle(EXAMS.slice(7,10).flat()).slice(0,13);
+    const dl=shuffle(EXAMS.slice(10,13).flat()).slice(0,13);
+    activeQs=shuffle([...sl,...slb,...dl]);
+  } else if(activeExam===13){
+    activeQs=shuffle(EXAMS.flat());
+  } else if(activeExam===15){
+    activeQs=shuffle(EXAMS.slice(0,7).flat());
+  } else if(activeExam===16){
+    activeQs=shuffle(EXAMS.slice(7,10).flat());
+  } else if(activeExam===17){
+    activeQs=shuffle(EXAMS.slice(10,13).flat());
+  } else {
+    activeQs=[...EXAMS[activeExam]];
+  }
+  cur=0;score=0;streak=0;selected=null;confirmed=false;answers=[];startTime=Date.now();
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  const tag=document.getElementById('chuDeTag');
+  tag.textContent=EXAM_NAMES[activeExam];
+  tag.className='chu-de-tag '+(TAG_CLASS[activeExam]||'t-sl');
+  render();
+}
+
+function render(){
+  const q=activeQs[cur],T=activeQs.length;
+  document.getElementById('qN').textContent='CÂU '+q.id.split('-')[1];
+  document.getElementById('qT').textContent=q.q;
+  document.getElementById('pTxt').textContent=`${cur+1}/${T}`;
+  document.getElementById('pFill').style.width=((cur/T)*100)+'%';
+  document.getElementById('fb').style.display='none';
+  document.getElementById('btnC').style.display='block';
+  document.getElementById('btnC').disabled=true;
+  document.getElementById('btnN').style.display='none';
+  const opts=document.getElementById('opts');opts.innerHTML='';
+  q.o.forEach((txt,i)=>{
+    const b=document.createElement('button');b.className=`opt ${OC[i]}`;b.id='o'+i;
+    b.innerHTML=`<span class="opt-l">${L[i]}</span><span class="opt-t">${txt}</span><span class="opt-i" id="ic${i}"></span>`;
+    b.onclick=()=>selOpt(i);opts.appendChild(b);
+  });
+}
+
+function selOpt(i){if(confirmed)return;playClick();selected=i;document.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));document.getElementById('o'+i).classList.add('selected');document.getElementById('btnC').disabled=false;}
+
+function confirmAns(){
+  if(selected===null||confirmed)return;confirmed=true;
+  const q=activeQs[cur],ok=selected===q.a;
+  answers.push({id:q.id,sel:selected,ans:q.a,ok});
+  if(ok){score++;streak++;if(streak>=3)confetti(12);playCorrect();}else{streak=0;playWrong();}
+  updStreak();
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.classList.add('disabled');b.classList.remove('selected');
+    if(i===q.a){b.classList.add('correct');document.getElementById('ic'+i).textContent='✓';}
+    else if(i===selected&&selected!==q.a){b.classList.add('wrong');document.getElementById('ic'+i).textContent='✗';}
+    else b.classList.add('dim');
+  });
+  const fb=document.getElementById('fb');fb.style.display='block';
+  fb.className='feedback '+(ok?'ok':'fail');
+  fb.innerHTML=ok?'🎯 Chính xác! Tuyệt vời!':`❌ Sai rồi! Đáp án đúng: <b>${L[q.a]}. ${q.o[q.a]}</b>`;
+  document.getElementById('btnC').style.display='none';
+  document.getElementById('btnN').style.display='block';
+  document.getElementById('sTxt').textContent=score+' điểm';
+  document.getElementById('gScore').textContent=score;
+}
+
+function updStreak(){const el=document.getElementById('stk');el.textContent='🔥 '+streak;el.classList.remove('pop');void el.offsetWidth;if(streak>0)el.classList.add('pop');}
+
+function nextQ(){
+  if(cur+1>=activeQs.length){showResult();return;}
+  cur++;selected=null;confirmed=false;
+  const qEl=document.getElementById('quiz');qEl.style.animation='none';void qEl.offsetWidth;qEl.style.animation='fadeUp .35s ease';
+  render();
+}
+
+function showResult(){
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('result').style.display='block';
+  const T=activeQs.length,pct=Math.round((score/T)*100);
+  playWow();setTimeout(()=>confetti(50),200);
+  document.getElementById('rFire').textContent=pct>=80?'🏆':pct>=60?'🎉':'📖';
+  document.getElementById('rBig').textContent=score+'/'+T;
+  document.getElementById('rBig').style.color=pct>=80?'#4ade80':pct>=60?'#facc15':'#f87171';
+  document.getElementById('rPct').textContent=pct+'% chính xác';
+  document.getElementById('rLbl').textContent=pct>=80?'Xuất sắc! Bạn nắm vững kiến thức 🌟':pct>=60?'Khá tốt! Cố gắng thêm chút nữa 💪':'Cần ôn thêm, đừng nản nhé! 📚';
+  document.getElementById('rSub').textContent=EXAM_NAMES[activeExam];
+  const sb=document.getElementById('scoreboard');
+  if(activeExam===14){
+    sb.style.display='block';
+    const diem=(score/T*10).toFixed(1);
+    const elapsed=Math.round((Date.now()-startTime)/1000);
+    const mm=Math.floor(elapsed/60),ss=elapsed%60;
+    let grade=diem>=9?'Xuất sắc 🌟':diem>=8?'Giỏi 🥇':diem>=6.5?'Khá 👍':diem>=5?'Trung bình 😐':'Yếu – Cần ôn thêm 📖';
+    document.getElementById('sbCorrect').textContent=score+'/'+T;
+    document.getElementById('sbScore').textContent=diem+' / 10';
+    document.getElementById('sbGrade').textContent=grade;
+    document.getElementById('sbTime').textContent=`${mm} phút ${ss} giây`;
+    document.getElementById('btnRestart').textContent='🔄 Thi lại (đề mới)';
+  } else {
+    sb.style.display='none';
+    document.getElementById('btnRestart').textContent='🔄 Làm lại';
+  }
+  const rl=document.getElementById('rList');rl.innerHTML='';
+  answers.forEach(a=>{
+    const d=document.createElement('div');d.className='ri '+(a.ok?'ok':'fail');
+    d.innerHTML=`<span class="ri-ic">${a.ok?'✓':'✗'}</span><span class="ri-lbl">Câu ${a.id.split('-')[1]}</span>${!a.ok?`<span class="ri-det">Đúng: <b>${L[a.ans]}</b></span>`:''}`;
+    rl.appendChild(d);
+  });
+}
+
+function restart(){
+  if(activeExam===14){
+    // Đề thi thử: ~13-14 câu mỗi môn, tổng 40
+    const sl=shuffle(EXAMS.slice(0,7).flat()).slice(0,14);
+    const slb=shuffle(EXAMS.slice(7,10).flat()).slice(0,13);
+    const dl=shuffle(EXAMS.slice(10,13).flat()).slice(0,13);
+    activeQs=shuffle([...sl,...slb,...dl]);
+  } else if(activeExam===13){
+    activeQs=shuffle(EXAMS.flat());
+  } else if(activeExam===15){
+    activeQs=shuffle(EXAMS.slice(0,7).flat());
+  } else if(activeExam===16){
+    activeQs=shuffle(EXAMS.slice(7,10).flat());
+  } else if(activeExam===17){
+    activeQs=shuffle(EXAMS.slice(10,13).flat());
+  } else {
+    activeQs=[...EXAMS[activeExam]];
+  }
+  cur=0;score=0;streak=0;selected=null;confirmed=false;answers=[];startTime=Date.now();
+  document.getElementById('result').style.display='none';
+  document.getElementById('sTxt').textContent='0 điểm';
+  document.getElementById('gScore').textContent='0';
+  document.getElementById('stk').textContent='🔥 0';
+  document.getElementById('quiz').style.display='block';
+  render();
+}
+
+function backToMenu(){
+  document.getElementById('result').style.display='none';
+  document.getElementById('welcome').style.display='block';
+  filterSub(currentFilter);
+}
+
+filterSub('sl');
+</script>
+</body>
+</html>
